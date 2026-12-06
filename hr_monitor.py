@@ -4,8 +4,10 @@ Uses QLowEnergyController to discover the Heart Rate service (0x180D),
 subscribe to the Heart Rate Measurement characteristic (0x2A37) and
 decompress the measurement into beats per minute.
 """
-from PySide6.QtCore import QObject, Signal, Property, QByteArray, QUuid, Slot
+from PySide6.QtCore import QObject, Signal, Property, QByteArray, QUuid, Slot, QTimer
 from PySide6.QtBluetooth import (
+    QBluetoothAddress,
+    QBluetoothDeviceInfo,
     QBluetoothDeviceDiscoveryAgent,
     QLowEnergyController,
     QLowEnergyService,
@@ -42,6 +44,8 @@ class HeartRateMonitor(QObject):
         self._agent = None
         self._ctrl = None
         self._service = None
+        self._infos = {}   # address -> QBluetoothDeviceInfo (from scans)
+        self._retries = 0
 
     # ------- properties -------
     def getBpm(self): return self._bpm
@@ -92,14 +96,23 @@ class HeartRateMonitor(QObject):
     def connectTo(self, address: str):
         self.stopScan()
         self._teardown()
+        self._retries = 0
         self._status = f"Conectando a {address}..."
         self.statusChanged.emit()
         try:
-            self._ctrl = QLowEnergyController.createDiscovery(address, self)
+            # PySide6 6.12 does not expose createDiscovery(); createCentral()
+            # with the scanned QBluetoothDeviceInfo is the equivalent path.
+            if hasattr(QLowEnergyController, "createDiscovery"):
+                self._ctrl = QLowEnergyController.createDiscovery(
+                    QBluetoothAddress(address), self)
+            else:
+                info = self._infos.get(address)
+                if info is None:
+                    info = QBluetoothDeviceInfo(QBluetoothAddress(address), "", 0)
+                self._ctrl = QLowEnergyController.createCentral(info, self)
             self._ctrl.connected.connect(self._on_controller_connected)
             self._ctrl.disconnected.connect(self._on_controller_disconnected)
             self._ctrl.serviceDiscovered.connect(self._on_service_discovered)
-            self._ctrl.stateChanged.connect(self._on_controller_state)
             self._ctrl.errorOccurred.connect(self._on_controller_error)
             self._ctrl.connectToDevice()
         except Exception as e:
@@ -140,7 +153,10 @@ class HeartRateMonitor(QObject):
 
     def _on_device_discovered(self, info):
         name = info.name() or "Desconocida"
-        self.deviceFound.emit(name, info.address(), int(info.rssi()))
+        # str(QBluetoothAddress) is not usable in PySide6 6.12; toString() is
+        addr = info.address().toString()
+        self._infos[addr] = info
+        self.deviceFound.emit(name, addr, int(info.rssi()))
 
     def _on_scan_finished(self):
         self._scanning = False
@@ -153,20 +169,12 @@ class HeartRateMonitor(QObject):
         self._ctrl.discoverServices()
 
     def _on_service_discovered(self, uuid, services):
-        if uuid == HR_SERVICE:
-            # connectToDevice() takes no service argument in Qt6
-            if self._ctrl.state() != QLowEnergyController.State.Connected:
-                try:
-                    self._ctrl.connectToDevice()
-                except Exception:
-                    pass
-
-    def _on_controller_state(self, state):
-        if state == QLowEnergyController.State.Connected and self._service is None:
+        if uuid == HR_SERVICE and self._service is None:
             try:
                 self._service = self._ctrl.createServiceObject(HR_SERVICE)
                 self._service.stateChanged.connect(self._on_service_state)
-                if self._service.state() != QLowEnergyService.ServiceDiscovered:
+                if self._service.state() != \
+                        QLowEnergyService.ServiceState.RemoteServiceDiscovered:
                     self._service.discoverDetails()
                 else:
                     self._on_service_ready()
@@ -174,7 +182,7 @@ class HeartRateMonitor(QObject):
                 self._set_status(f"Error de servicio: {e}")
 
     def _on_service_state(self, state):
-        if state == QLowEnergyService.ServiceDiscovered:
+        if state == QLowEnergyService.ServiceState.RemoteServiceDiscovered:
             self._on_service_ready()
 
     def _on_service_ready(self):
@@ -208,7 +216,7 @@ class HeartRateMonitor(QObject):
             if ccc is not None:
                 self._service.writeDescriptor(
                     ccc, QByteArray(b"\x01\x00"),
-                    QLowEnergyService.WriteMode.WithResponse)
+                    QLowEnergyService.WriteMode.WriteWithResponse)
             self._device_name = self._ctrl.remoteName() or "Polar H9"
             self._connected = True
             self.connectedChanged.emit()
@@ -239,4 +247,22 @@ class HeartRateMonitor(QObject):
         self._set_status("Conexión perdida")
 
     def _on_controller_error(self, err):
-        self._set_status(f"Error Bluetooth: {self._ctrl.errorString() if self._ctrl else err}")
+        # The H9 stops advertising while sleeping; retry a couple of times
+        # before giving a human-readable hint.
+        self._retries += 1
+        if self._retries <= 2 and self._ctrl is not None:
+            self._set_status(
+                f"Conexión fallida ({self._ctrl.errorString() if self._ctrl else err}). "
+                f"Reintentando ({self._retries}/2)...")
+            def _retry():
+                if self._ctrl is not None:
+                    try:
+                        self._ctrl.connectToDevice()
+                    except Exception:
+                        pass
+            QTimer.singleShot(3000, _retry)
+            return
+        self._retries = 0
+        self._set_status(
+            "Error de Bluetooth: comprueba que el H9 esté transmitiendo "
+            "(pulsar su botón o mojar los electrodos) y vuelve a conectar.")
