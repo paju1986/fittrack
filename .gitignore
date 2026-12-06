@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Artefactos de desarrollo
+shots/
+*.log
+
+# Datos locales (la app los crea en ~/FitTrack/)
+FitTrack/
