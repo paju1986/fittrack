@@ -34,6 +34,25 @@ distance, speed, pace and a real-time track map. Everything is exportable to
   theme. **Multilingual**: 10 languages (ES, EN, FR, IT, DE, RU, ZH, PT, RO,
   JA), switchable live from Options → Language combo.
 
+## Flatpak
+
+The app ships as a Flatpak (`io.github.paju1986.FitTrack`). The manifest lives
+in `packaging/flatpak/` and vendors the PySide6 wheels plus the krb5 source
+(the bundled QtNetwork needs `libgssapi_krb5`, which the freedesktop runtime
+does not provide, so krb5 is compiled inside the build).
+
+```bash
+# build and install (user)
+flatpak run org.flatpak.Builder --user --install --force-clean \
+    build-dir packaging/flatpak/io.github.paju1986.FitTrack.yml
+
+# run
+flatpak run io.github.paju1986.FitTrack
+```
+
+Permissions: Wayland/X11, BlueZ (Polar H9 over BLE), geoclue2 (GPS) and
+`~/FitTrack` (shared with the desktop install).
+
 ## Requirements
 
 - Python ≥ 3.10 and **PySide6 ≥ 6.5** (`pip install -r requirements.txt`).

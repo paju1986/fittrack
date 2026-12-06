@@ -1,0 +1,63 @@
+app-id: io.github.paju1986.FitTrack
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: fittrack
+finish-args:
+  # Pantalla
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Pulsómetro Polar H9 (BlueZ)
+  - --system-talk-name=org.bluez
+  # GPS (geoclue2)
+  - --talk-name=org.freedesktop.GeoClue2
+  # Datos del usuario en ~/FitTrack (compartido con la instalación de escritorio)
+  - --filesystem=home
+
+modules:
+  # Kerberos/GSSAPI: lo necesita libQt6Network del Qt empaquetado
+  - name: krb5
+    buildsystem: simple
+    build-commands:
+      - cd src && CFLAGS="-O2 -std=gnu17" WARN_CFLAGS="-w"
+        ./configure --prefix=/app --sysconfdir=/app/etc
+        --localstatedir=/app/var && make -j$(nproc) && make install
+    sources:
+      - type: archive
+        path: sources/krb5-1.21.3.tar.gz
+    cleanup:
+      - /sbin
+      - /share/man
+      - /share/doc
+
+  # PySide6 (los wheels manylinux traen Qt6 autocontenido; vendorados porque
+  # el sandbox de build no tiene red)
+  - name: pyside6
+    buildsystem: simple
+    build-commands:
+      - python3 -m ensurepip --upgrade
+      - python3 -m pip install --no-index --no-cache-dir --break-system-packages
+        --prefix=/app --find-links .
+        PySide6_Essentials==6.12.0 PySide6_Addons==6.12.0 shiboken6==6.12.0
+    sources:
+      - type: dir
+        path: wheels
+
+  # La app
+  - name: fittrack
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 packaging/flatpak/fittrack.sh /app/bin/fittrack
+      - install -Dm644 packaging/flatpak/io.github.paju1986.FitTrack.desktop
+        /app/share/applications/io.github.paju1986.FitTrack.desktop
+      - install -Dm644 packaging/flatpak/icon.svg
+        /app/share/icons/hicolor/scalable/apps/io.github.paju1986.FitTrack.svg
+      - mkdir -p /app/lib/fittrack/qml
+      - install -m644 main.py hr_monitor.py tracker.py store.py profile.py i18n.py
+        /app/lib/fittrack/
+      - install -m644 qml/*.qml qml/theme.js /app/lib/fittrack/qml/
+    sources:
+      - type: dir
+        path: ../..

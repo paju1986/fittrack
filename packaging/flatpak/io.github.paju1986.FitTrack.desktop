@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=FitTrack
+GenericName=Fitness tracker
+Comment=Entrenamiento con Polar H9, GPS y exportación GPX
+Exec=fittrack
+Icon=io.github.paju1986.FitTrack
+Categories=Sport;Science;
+Keywords=fitness;workout;heart rate;gps;gpx;
+Terminal=false

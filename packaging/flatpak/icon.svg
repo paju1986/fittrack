@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#0e1526"/>
+  <rect x="4" y="4" width="120" height="120" rx="25" fill="none" stroke="#1c2740" stroke-width="3"/>
+  <path d="M64 96 C 40 78, 28 62, 28 48 C 28 37, 37 30, 46 30 C 54 30, 61 35, 64 42 C 67 35, 74 30, 82 30 C 91 30, 100 37, 100 48 C 100 62, 88 78, 64 96 Z"
+        fill="#f43f5e"/>
+  <polyline points="18,64 40,64 48,50 58,78 68,56 76,64 110,64"
+            fill="none" stroke="#34d399" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
