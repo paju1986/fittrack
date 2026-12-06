@@ -65,7 +65,9 @@ class HeartRateMonitor(QObject):
             self._agent = QBluetoothDeviceDiscoveryAgent(self)
             self._agent.setLowEnergyDiscoveryTimeout(12000)
             self._agent.deviceDiscovered.connect(self._on_device_discovered)
-            self._agent.deviceLost.connect(self.deviceLost)
+            # deviceLost does not exist on the discovery agent in Qt6/PySide6 6.12
+            if hasattr(self._agent, "deviceLost"):
+                self._agent.deviceLost.connect(self.deviceLost)
             self._agent.finished.connect(self._on_scan_finished)
             self._agent.start()
             self._scanning = True
@@ -152,10 +154,12 @@ class HeartRateMonitor(QObject):
 
     def _on_service_discovered(self, uuid, services):
         if uuid == HR_SERVICE:
-            try:
-                self._ctrl.connectToDevice(HR_SERVICE)
-            except Exception:
-                pass
+            # connectToDevice() takes no service argument in Qt6
+            if self._ctrl.state() != QLowEnergyController.State.Connected:
+                try:
+                    self._ctrl.connectToDevice()
+                except Exception:
+                    pass
 
     def _on_controller_state(self, state):
         if state == QLowEnergyController.State.Connected and self._service is None:
