@@ -35,7 +35,7 @@ Page {
                 onClicked: page.stack.pop()
             }
             Label {
-                text: "Historial"
+                text: i18n.t.history
                 color: T.text
                 font.pixelSize: 22
                 font.bold: true
@@ -111,7 +111,7 @@ Page {
 
                 Label {
                     visible: page.sessions.length === 0
-                    text: "Sin sesiones guardadas todavía.\nCompleta un entrenamiento para verlo aquí."
+                    text: i18n.t.emptyHistory
                     color: T.sub
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -161,12 +161,12 @@ Page {
 
                 Repeater {
                     model: [
-                        { l: "Duración", v: T.fmtDuration(detailDialog.session.duration || 0) },
-                        { l: "Distancia", v: T.fmtKm(detailDialog.session.distance || 0) + " km" },
-                        { l: "Vel. media", v: T.fmtSpeed(detailDialog.session.avg_speed || 0) + " km/h" },
-                        { l: "Vel. máx", v: T.fmtSpeed(detailDialog.session.max_speed || 0) + " km/h" },
-                        { l: "FC media", v: String(detailDialog.session.hr_avg || "--") },
-                        { l: "FC máx", v: String(detailDialog.session.hr_max || "--") }
+                        { l: i18n.t.durL, v: T.fmtDuration(detailDialog.session.duration || 0) },
+                        { l: i18n.t.distL, v: T.fmtKm(detailDialog.session.distance || 0) + " km" },
+                        { l: i18n.t.mAvgSpeed, v: T.fmtSpeed(detailDialog.session.avg_speed || 0) + " km/h" },
+                        { l: i18n.t.mMaxSpeed, v: T.fmtSpeed(detailDialog.session.max_speed || 0) + " km/h" },
+                        { l: i18n.t.hrAvgL, v: String(detailDialog.session.hr_avg || "--") },
+                        { l: i18n.t.hrMaxL, v: String(detailDialog.session.hr_max || "--") }
                     ]
 
                     delegate: RowLayout {
@@ -183,12 +183,12 @@ Page {
 
                 AppButton {
                     Layout.fillWidth: true
-                    text: "⬇ Exportar GPX"
+                    text: i18n.t.exportGpx
                     visible: (detailDialog.session.points || []).length > 0
                     onClicked: {
                         var path = store.exportGpx(detailDialog.session.id)
                         detailDialog.close()
-                        page.toastMsg = path ? "GPX guardado:\n" + path : "Sin puntos GPS"
+                        page.toastMsg = path ? i18n.t.gpxSaved + path : i18n.t.noGpxPoints
                         toastShow.restart()
                     }
                 }
@@ -206,7 +206,7 @@ Page {
 
                 AppButton {
                     Layout.fillWidth: true
-                    text: "Cerrar"
+                    text: i18n.t.close
                     baseColor: T.cardHi
                     fgColor: T.text
                     onClicked: detailDialog.close()

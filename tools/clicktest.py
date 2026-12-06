@@ -17,6 +17,7 @@ from hr_monitor import HeartRateMonitor
 from tracker import ActivityTracker
 from store import WorkoutStore
 from profile import Profile
+from i18n import I18n
 hr, tr, st = HeartRateMonitor(), ActivityTracker(), WorkoutStore()
 pr = Profile()
 eng = QQmlApplicationEngine()
@@ -26,6 +27,7 @@ ctx.setContextProperty("hrMonitor", hr)
 ctx.setContextProperty("tracker", tr)
 ctx.setContextProperty("store", st)
 ctx.setContextProperty("profile", pr)
+ctx.setContextProperty("i18n", I18n())
 eng.load(os.path.join(HERE, "qml", "main.qml"))
 win = eng.rootObjects()[0]
 print("type win:", type(win))

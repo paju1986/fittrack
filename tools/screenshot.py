@@ -19,6 +19,7 @@ from hr_monitor import HeartRateMonitor
 from tracker import ActivityTracker
 from store import WorkoutStore
 from profile import Profile
+from i18n import I18n
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "home"
 FLAGS = {"home": None, "dashboard": "--dashboard",
@@ -88,6 +89,7 @@ def main():
     ctx.setContextProperty("tracker", tracker)
     ctx.setContextProperty("store", store)
     ctx.setContextProperty("profile", profile)
+    ctx.setContextProperty("i18n", I18n())
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "main.qml")))
 
     roots = engine.rootObjects()

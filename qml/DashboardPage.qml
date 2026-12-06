@@ -22,11 +22,11 @@ Page {
             var sid = store.saveSession(session)
             if (exportGpx && session.points.length > 0) {
                 page.lastGpxPath = store.exportGpx(sid)
-                page.toastMsg = "GPX guardado:\n" + page.lastGpxPath
+                page.toastMsg = i18n.t.gpxSaved + page.lastGpxPath
                 toastShow.restart()
             }
         } else {
-            page.toastMsg = "Sesión vacía, no se guardó."
+            page.toastMsg = i18n.t.emptySession
             toastShow.restart()
         }
         page.stack.pop()
@@ -71,7 +71,7 @@ Page {
                 Label {
                     id: stateLabel
                     anchors.centerIn: parent
-                    text: tracker.state === 1 ? "EN CURSO" : "EN PAUSA"
+                    text: tracker.state === 1 ? i18n.t.running : i18n.t.paused
                     color: "#06281c"
                     font.pixelSize: 11
                     font.bold: true
@@ -131,8 +131,8 @@ Page {
                         font.family: "monospace"
                     }
                     Label {
-                        text: hrMonitor.connected ? "ppm · " + hrMonitor.deviceName
-                                                  : "H9 no conectada"
+                        text: hrMonitor.connected ? i18n.t.hrUnit + " · " + hrMonitor.deviceName
+                                                  : i18n.t.hrNotConnected
                         color: T.sub
                         font.pixelSize: 12
                     }
@@ -152,8 +152,8 @@ Page {
                             spacing: 6
                             Label {
                                 text: page.zone
-                                      ? page.zone.name + " · " + page.zone.pct + "% FCmáx (" + page.zone.range + ")"
-                                      : "Pon tu edad en ☰ → Opciones para ver la zona"
+                                      ? i18n.t[page.zone.key] + " · " + page.zone.pct + "% " + i18n.t.hrMaxWord + " (" + page.zone.range + ")"
+                                      : i18n.t.zoneHint
                                 color: page.zone ? page.zone.color : T.sub
                                 font.pixelSize: 11
                             }
@@ -165,8 +165,8 @@ Page {
 
                 ColumnLayout {
                     spacing: 2
-                    Label { text: "FC máx " + (tracker.hrMax || "--"); color: T.sub; font.pixelSize: 12; Layout.alignment: Qt.AlignRight }
-                    Label { text: "FC media " + (tracker.hrAvg || "--"); color: T.sub; font.pixelSize: 12; Layout.alignment: Qt.AlignRight }
+                    Label { text: i18n.t.hrMaxLabel + (tracker.hrMax || "--"); color: T.sub; font.pixelSize: 12; Layout.alignment: Qt.AlignRight }
+                    Label { text: i18n.t.hrAvgLabel + (tracker.hrAvg || "--"); color: T.sub; font.pixelSize: 12; Layout.alignment: Qt.AlignRight }
                 }
             }
         }
@@ -180,12 +180,12 @@ Page {
 
             Repeater {
                 model: [
-                    { label: "Distancia", value: T.fmtKm(tracker.distance), unit: "km" },
-                    { label: "Velocidad", value: T.fmtSpeed(tracker.speed), unit: "km/h" },
-                    { label: "Ritmo", value: T.fmtPace(tracker.speed), unit: "/km" },
-                    { label: "Vel. media", value: T.fmtSpeed(tracker.avgSpeed), unit: "km/h" },
-                    { label: "Ritmo medio", value: T.fmtAvgPace(tracker.avgSpeed), unit: "/km" },
-                    { label: "Vel. máx", value: T.fmtSpeed(tracker.maxSpeed), unit: "km/h" }
+                    { label: i18n.t.mDistance, value: T.fmtKm(tracker.distance), unit: "km" },
+                    { label: i18n.t.mSpeed, value: T.fmtSpeed(tracker.speed), unit: "km/h" },
+                    { label: i18n.t.mPace, value: T.fmtPace(tracker.speed), unit: "/km" },
+                    { label: i18n.t.mAvgSpeed, value: T.fmtSpeed(tracker.avgSpeed), unit: "km/h" },
+                    { label: i18n.t.mAvgPace, value: T.fmtAvgPace(tracker.avgSpeed), unit: "/km" },
+                    { label: i18n.t.mMaxSpeed, value: T.fmtSpeed(tracker.maxSpeed), unit: "km/h" }
                 ]
 
                 delegate: Rectangle {
@@ -241,8 +241,8 @@ Page {
                     Layout.fillWidth: true
                     Label {
                         text: tracker.hasGpsFix
-                              ? "● GPS activo (±" + tracker.accuracy.toFixed(0) + " m)"
-                              : "○ Esperando señal GPS…"
+                              ? i18n.t.gpsActive + tracker.accuracy.toFixed(0) + " m)"
+                              : i18n.t.gpsWaiting
                         color: tracker.hasGpsFix ? T.accent : T.sub
                         font.pixelSize: 12
                         Layout.fillWidth: true
@@ -313,7 +313,7 @@ Page {
 
             AppButton {
                 Layout.fillWidth: true
-                text: tracker.state === 2 ? "▶  Reanudar" : "⏸  Pausar"
+                text: tracker.state === 2 ? i18n.t.resume : i18n.t.pauseBtn
                 baseColor: tracker.state === 2 ? T.accent : T.warn
                 fgColor: tracker.state === 2 ? T.accentFg : "#3a2503"
                 onClicked: tracker.state === 2 ? tracker.resume() : tracker.pause()
@@ -321,7 +321,7 @@ Page {
 
             AppButton {
                 Layout.fillWidth: true
-                text: "■  Finalizar"
+                text: i18n.t.finishBtn
                 baseColor: T.danger
                 fgColor: "white"
                 onClicked: finishDialog.open()
@@ -343,14 +343,14 @@ Page {
             spacing: 12
 
             Label {
-                text: "¿Finalizar entrenamiento?"
+                text: i18n.t.finishQ
                 color: T.text
                 font.pixelSize: 18
                 font.bold: true
             }
             Label {
-                text: "Duración: " + T.fmtDuration(tracker.elapsed) +
-                      "   ·   Distancia: " + T.fmtKm(tracker.distance) + " km"
+                text: i18n.t.durLabel + T.fmtDuration(tracker.elapsed) +
+                      i18n.t.distLabel + T.fmtKm(tracker.distance) + " km"
                 color: T.sub
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
@@ -364,14 +364,14 @@ Page {
 
                 AppButton {
                     Layout.fillWidth: true
-                    text: "Seguir"
+                    text: i18n.t.keepGoing
                     baseColor: T.cardHi
                     fgColor: T.text
                     onClicked: finishDialog.close()
                 }
                 AppButton {
                     Layout.fillWidth: true
-                    text: "Guardar"
+                    text: i18n.t.saveBtn
                     onClicked: {
                         finishDialog.close()
                         page.finishWorkout(tracker.useGps)

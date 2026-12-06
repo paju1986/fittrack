@@ -33,7 +33,7 @@ Page {
                 onClicked: page.stack.pop()
             }
             Label {
-                text: "Opciones"
+                text: i18n.t.options
                 color: T.text
                 font.pixelSize: 22
                 font.bold: true
@@ -68,7 +68,7 @@ Page {
                         spacing: 10
 
                         Label {
-                            text: "TUS DATOS"
+                            text: i18n.t.yourData
                             color: T.sub
                             font.pixelSize: 11
                             font.bold: true
@@ -77,9 +77,9 @@ Page {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label { text: "Sexo"; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
+                            Label { text: i18n.t.sex; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
                             AppButton {
-                                text: "Hombre"
+                                text: i18n.t.man
                                 baseColor: selSex === 0 ? T.accent : T.cardHi
                                 fgColor: selSex === 0 ? T.accentFg : T.text
                                 fontPx: 13
@@ -87,7 +87,7 @@ Page {
                                 onClicked: selSex = 0
                             }
                             AppButton {
-                                text: "Mujer"
+                                text: i18n.t.woman
                                 baseColor: selSex === 1 ? T.accent : T.cardHi
                                 fgColor: selSex === 1 ? T.accentFg : T.text
                                 fontPx: 13
@@ -99,12 +99,12 @@ Page {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label { text: "Edad"; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
+                            Label { text: i18n.t.age; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
                             TextField {
                                 id: ageF
                                 Layout.fillWidth: true
                                 color: T.text
-                                placeholderText: "años"
+                                placeholderText: i18n.t.yearsPlaceholder
                                 font.pixelSize: 15
                                 validator: IntValidator { bottom: 10; top: 110 }
                                 inputMethodHints: Qt.ImhDigitsOnly
@@ -114,7 +114,7 @@ Page {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label { text: "Altura"; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
+                            Label { text: i18n.t.height; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
                             TextField {
                                 id: heightF
                                 Layout.fillWidth: true
@@ -129,7 +129,7 @@ Page {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label { text: "Peso"; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
+                            Label { text: i18n.t.weight; color: T.text; font.pixelSize: 14; Layout.preferredWidth: 70 }
                             TextField {
                                 id: weightF
                                 Layout.fillWidth: true
@@ -138,6 +138,50 @@ Page {
                                 font.pixelSize: 15
                                 validator: DoubleValidator { bottom: 1; decimals: 1 }
                                 inputMethodHints: Qt.ImhDigitsOnly
+                            }
+                        }
+                    }
+                }
+
+                // ------- Language -------
+                Rectangle {
+                    width: parent.width
+                    height: langCol.implicitHeight + 28
+                    radius: 16
+                    color: T.card
+                    border.color: T.cardHi
+                    border.width: 1
+
+                    ColumnLayout {
+                        id: langCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.margins: 14
+                        spacing: 8
+
+                        Label {
+                            text: i18n.t.language
+                            color: T.sub
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            AppButton {
+                                Layout.fillWidth: true
+                                text: "Español"
+                                baseColor: i18n.lang === "es" ? T.accent : T.cardHi
+                                fgColor: i18n.lang === "es" ? T.bg : T.text
+                                onClicked: i18n.setLang("es")
+                            }
+                            AppButton {
+                                Layout.fillWidth: true
+                                text: "English"
+                                baseColor: i18n.lang === "en" ? T.accent : T.cardHi
+                                fgColor: i18n.lang === "en" ? T.bg : T.text
+                                onClicked: i18n.setLang("en")
                             }
                         }
                     }
@@ -161,21 +205,21 @@ Page {
                         spacing: 8
 
                         Label {
-                            text: "PULSÓMETRO (POLAR H9)"
+                            text: i18n.t.hrMonitorTitle
                             color: T.sub
                             font.pixelSize: 11
                             font.bold: true
                         }
                         Label {
                             text: hrMonitor.connected
-                                  ? "● Conectado — " + hrMonitor.deviceName
-                                  : "○ Sin conectar"
+                                  ? i18n.t.connectedPrefix + hrMonitor.deviceName
+                                  : i18n.t.notConnected
                             color: hrMonitor.connected ? T.accent : T.sub
                             font.pixelSize: 13
                         }
                         AppButton {
                             Layout.fillWidth: true
-                            text: "🔍  Descubrir y conectar"
+                            text: i18n.t.discoverBtn
                             baseColor: T.cardHi
                             fgColor: T.text
                             onClicked: devicePopup.open()
@@ -201,7 +245,7 @@ Page {
                         spacing: 4
 
                         Label {
-                            text: "FRECUENCIA CARDÍACA MÁXIMA ESTIMADA"
+                            text: i18n.t.hrMaxTitle
                             color: T.sub
                             font.pixelSize: 11
                             font.bold: true
@@ -215,12 +259,12 @@ Page {
                                 font.bold: true
                                 font.family: "monospace"
                             }
-                            Label { text: "ppm"; color: T.sub; font.pixelSize: 14; Layout.alignment: Qt.AlignBottom }
+                            Label { text: i18n.t.hrUnit; color: T.sub; font.pixelSize: 14; Layout.alignment: Qt.AlignBottom }
                         }
                         Label {
                             text: page.hrMax > 0
-                                  ? "Fórmula de Tanaka (208 − 0,7 × edad). Se usa para las zonas del dashboard."
-                                  : "Introduce tu edad para calcular tu FC máxima."
+                                  ? i18n.t.tanakaHint
+                                  : i18n.t.ageHint
                             color: T.sub
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
@@ -246,7 +290,7 @@ Page {
                         spacing: 6
 
                         Label {
-                            text: "ZONAS DE ENTRENAMIENTO"
+                            text: i18n.t.zonesTitle
                             color: T.sub
                             font.pixelSize: 11
                             font.bold: true
@@ -262,7 +306,7 @@ Page {
                                     color: modelData.color
                                 }
                                 Label {
-                                    text: modelData.name
+                                    text: i18n.t[modelData.key]
                                     color: T.text
                                     font.pixelSize: 13
                                     Layout.fillWidth: true
@@ -285,7 +329,7 @@ Page {
 
                 AppButton {
                     width: parent.width
-                    text: "💾  Guardar perfil"
+                    text: i18n.t.saveProfile
                     onClicked: {
                         profile.saveProfile(
                             parseFloat(weightF.text) || 0,

@@ -75,7 +75,7 @@ Page {
                     }
                     Label {
                         text: hrMonitor.connected && hrMonitor.bpm > 0
-                              ? hrMonitor.bpm + " ppm" : "H9"
+                              ? hrMonitor.bpm + " " + i18n.t.hrUnit : "H9"
                         color: T.text
                         font.pixelSize: 14
                         font.bold: true
@@ -85,7 +85,7 @@ Page {
             }
 
             AppButton {
-                text: "Historial"
+                text: i18n.t.history
                 baseColor: T.cardHi
                 fgColor: T.text
                 fontPx: 13
@@ -104,7 +104,7 @@ Page {
 
         // ------- Workout list -------
         Label {
-            text: "Mis entrenamientos"
+            text: i18n.t.myWorkouts
             color: T.sub
             font.pixelSize: 13
             font.bold: true
@@ -157,7 +157,7 @@ Page {
                                     Layout.fillWidth: true
                                 }
                                 Label {
-                                    text: T.typeInfo(modelData.type).label +
+                                    text: i18n.t[T.typeInfo(modelData.type).key] +
                                           (modelData.gps ? " · GPS" : "")
                                     color: T.sub
                                     font.pixelSize: 12
@@ -198,7 +198,7 @@ Page {
 
                 Label {
                     visible: page.workouts.length === 0
-                    text: "Aún no hay entrenamientos.\nCrea uno con el botón de abajo."
+                    text: i18n.t.emptyHome
                     color: T.sub
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -211,7 +211,7 @@ Page {
         // ------- New button -------
         AppButton {
             Layout.fillWidth: true
-            text: "＋  Nuevo entrenamiento"
+            text: i18n.t.newWorkoutBtn
             onClicked: page.stack.push(newWorkoutComponent)
         }
     }
@@ -234,14 +234,14 @@ Page {
             spacing: 8
 
             Label {
-                text: "Menú"
+                text: i18n.t.menu
                 color: T.sub
                 font.pixelSize: 12
                 font.bold: true
             }
             AppButton {
                 Layout.fillWidth: true
-                text: "⚙  Opciones"
+                text: i18n.t.optionsBtn
                 baseColor: T.cardHi
                 fgColor: T.text
                 onClicked: {
@@ -251,7 +251,7 @@ Page {
             }
             AppButton {
                 Layout.fillWidth: true
-                text: "Cerrar"
+                text: i18n.t.close
                 baseColor: T.cardHi
                 fgColor: T.sub
                 onClicked: menuPopup.close()

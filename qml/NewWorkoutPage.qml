@@ -25,7 +25,7 @@ Page {
                 onClicked: page.stack.pop()
             }
             Label {
-                text: "Nuevo entrenamiento"
+                text: i18n.t.newWorkout
                 color: T.text
                 font.pixelSize: 22
                 font.bold: true
@@ -33,12 +33,12 @@ Page {
             }
         }
 
-        Label { text: "Nombre"; color: T.sub; font.pixelSize: 13; font.bold: true }
+        Label { text: i18n.t.nameLabel; color: T.sub; font.pixelSize: 13; font.bold: true }
 
         TextField {
             id: nameField
             Layout.fillWidth: true
-            placeholderText: "p. ej.series de intervalos, rodaje suave…"
+            placeholderText: i18n.t.namePlaceholder
             placeholderTextColor: T.sub
             color: T.text
             font.pixelSize: 16
@@ -52,7 +52,7 @@ Page {
             }
         }
 
-        Label { text: "Tipo de actividad"; color: T.sub; font.pixelSize: 13; font.bold: true }
+        Label { text: i18n.t.typeLabel; color: T.sub; font.pixelSize: 13; font.bold: true }
 
         GridLayout {
             Layout.fillWidth: true
@@ -81,7 +81,7 @@ Page {
                             font.pixelSize: 18
                         }
                         Label {
-                            text: T.typeInfo(modelData).label
+                            text: i18n.t[T.typeInfo(modelData).key]
                             color: sel ? T.accentFg : T.text
                             font.pixelSize: 14
                             font.bold: sel
@@ -116,7 +116,7 @@ Page {
 
                 Label { text: "📡"; font.pixelSize: 18 }
                 Label {
-                    text: "Registrar GPS (distancia, ritmo, ruta GPX)"
+                    text: i18n.t.gpsToggle
                     color: T.text
                     font.pixelSize: 13
                     Layout.fillWidth: true
@@ -147,7 +147,7 @@ Page {
 
         AppButton {
             Layout.fillWidth: true
-            text: "Guardar entrenamiento"
+            text: i18n.t.saveWorkout
             enabled: nameField.text.trim().length > 0
             onClicked: {
                 store.addWorkout(nameField.text, page.selectedType,

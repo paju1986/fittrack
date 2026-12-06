@@ -62,12 +62,12 @@ function hrMaxFor(age) {
 }
 
 var ZONES = [
-    { name: "Muy suave",  color: "#3a4664", lo: 0,  hi: 50 },
-    { name: "Z1 · Recup.",  color: "#38bdf8", lo: 50, hi: 60 },
-    { name: "Z2 · Aeróbico", color: "#34d399", lo: 60, hi: 70 },
-    { name: "Z3 · Tempo",   color: "#a3e635", lo: 70, hi: 80 },
-    { name: "Z4 · Umbral",  color: "#fbbf24", lo: 80, hi: 90 },
-    { name: "Z5 · VO2máx",  color: "#f43f5e", lo: 90, hi: 100 }
+    { key: "zone.z0", name: "Muy suave",  color: "#3a4664", lo: 0,  hi: 50 },
+    { key: "zone.z1", name: "Z1 · Recup.",  color: "#38bdf8", lo: 50, hi: 60 },
+    { key: "zone.z2", name: "Z2 · Aeróbico", color: "#34d399", lo: 60, hi: 70 },
+    { key: "zone.z3", name: "Z3 · Tempo",   color: "#a3e635", lo: 70, hi: 80 },
+    { key: "zone.z4", name: "Z4 · Umbral",  color: "#fbbf24", lo: 80, hi: 90 },
+    { key: "zone.z5", name: "Z5 · VO2máx",  color: "#f43f5e", lo: 90, hi: 100 }
 ]
 
 // Devuelve { pct, color, name, range } o null si faltan datos
@@ -76,11 +76,11 @@ function zoneFor(bpm, hrMax) {
     var pct = Math.round(bpm / hrMax * 100)
     for (var i = 1; i < ZONES.length; i++) {
         if (pct < ZONES[i].hi)
-            return { pct: pct, color: ZONES[i].color, name: ZONES[i].name,
+            return { pct: pct, color: ZONES[i].color, key: ZONES[i].key, name: ZONES[i].name,
                      range: ZONES[i].lo + "\u2013" + Math.min(ZONES[i].hi, 100) + "%" }
     }
     var z = ZONES[ZONES.length - 1]
-    return { pct: pct, color: z.color, name: z.name, range: "90\u2013100%" }
+    return { pct: pct, color: z.color, key: z.key, name: z.name, range: "90\u2013100%" }
 }
 
 function hrColor(bpm) {
@@ -92,15 +92,15 @@ function hrColor(bpm) {
 }
 
 var TYPES = {
-    "correr":     { label: "Correr",     icon: "🏃", outdoor: true },
-    "bici":       { label: "Bici",       icon: "🚴", outdoor: true },
-    "caminar":    { label: "Caminar",    icon: "🚶", outdoor: true },
-    "senderismo": { label: "Senderismo", icon: "🥾", outdoor: true },
-    "trail":      { label: "Trail",      icon: "⛰️", outdoor: true },
-    "mtb":        { label: "BTT",        icon: "🚵", outdoor: true },
-    "gimnasio":   { label: "Gimnasio",   icon: "🏋️", outdoor: false },
-    "natacion":   { label: "Natación",   icon: "🏊", outdoor: false },
-    "otro":       { label: "Otro",       icon: "⚡", outdoor: false }
+    "correr":     { key: "type.correr",     label: "Correr",     icon: "🏃", outdoor: true },
+    "bici":       { key: "type.bici",       label: "Bici",       icon: "🚴", outdoor: true },
+    "caminar":    { key: "type.caminar",    label: "Caminar",    icon: "🚶", outdoor: true },
+    "senderismo": { key: "type.senderismo", label: "Senderismo", icon: "🥾", outdoor: true },
+    "trail":      { key: "type.trail",      label: "Trail",      icon: "⛰️", outdoor: true },
+    "mtb":        { key: "type.mtb",        label: "BTT",        icon: "🚵", outdoor: true },
+    "gimnasio":   { key: "type.gimnasio",   label: "Gimnasio",   icon: "🏋️", outdoor: false },
+    "natacion":   { key: "type.natacion",   label: "Natación",   icon: "🏊", outdoor: false },
+    "otro":       { key: "type.otro",       label: "Otro",       icon: "⚡", outdoor: false }
 }
 
 function typeInfo(t) { return TYPES[t] || TYPES["otro"] }

@@ -28,7 +28,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             Label {
-                text: "Pulsómetro (Polar H9)"
+                text: i18n.t.hrMonitorTitle
                 color: T.text
                 font.pixelSize: 17
                 font.bold: true
@@ -43,8 +43,7 @@ Popup {
         }
 
         Label {
-            text: "Pon la pulsación en el pecho y pulsa escanear. " +
-                  "Si no aparece, empareja antes el H9 en los ajustes Bluetooth del sistema."
+            text: i18n.t.hrInstr
             color: T.sub
             font.pixelSize: 12
             wrapMode: Text.WordWrap
@@ -56,7 +55,7 @@ Popup {
             spacing: 8
 
             AppButton {
-                text: hrMonitor.scanning ? "Escaneando…" : "🔍 Escanear"
+                text: hrMonitor.scanning ? i18n.t.scanning : i18n.t.scanBtn
                 enabled: !hrMonitor.scanning
                 onClicked: {
                     popup.devices = []
@@ -74,7 +73,7 @@ Popup {
             Item { Layout.fillWidth: true }
 
             AppButton {
-                text: "Desconectar"
+                text: i18n.t.disconnect
                 baseColor: T.cardHi
                 fgColor: T.text
                 fontPx: 13
@@ -137,7 +136,7 @@ Popup {
                     }
 
                     AppButton {
-                        text: "Conectar"
+                        text: i18n.t.connect
                         fontPx: 13
                         implicitHeight: 38
                         onClicked: {
@@ -151,7 +150,7 @@ Popup {
 
         Label {
             visible: !hrMonitor.scanning && popup.devices.length === 0
-            text: "Pulsa «Escanear» para buscar dispositivos BLE."
+            text: i18n.t.hrEmpty
             color: T.sub
             font.pixelSize: 12
         }
