@@ -9,7 +9,6 @@ Page {
     background: Rectangle { color: T.bg }
 
     property var sessions: []
-    property string toastMsg: ""
 
     function refresh() { sessions = store.getSessions() }
 
@@ -104,7 +103,8 @@ Page {
                         MouseArea {
                             id: itemMa
                             anchors.fill: parent
-                            onClicked: detailDialog.show(modelData)
+                            onClicked: page.stack.push(sessionDetailComponent,
+                                                        { session: modelData })
                         }
                     }
                 }
@@ -122,129 +122,9 @@ Page {
         }
     }
 
-    // ------- Details -------
-    Popup {
-        id: detailDialog
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 32, 420)
-        padding: 18
-        property var session: ({})
-        background: Rectangle { radius: 18; color: T.card; border.color: T.cardHi }
-
-        function show(s) { detailDialog.session = s; detailDialog.open() }
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 10
-
-            Label {
-                text: T.typeInfo(detailDialog.session.type || "otro").icon + "  " +
-                      (detailDialog.session.name || "")
-                color: T.text
-                font.pixelSize: 18
-                font.bold: true
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-            Label {
-                text: T.fmtDate(detailDialog.session.created || "")
-                color: T.sub
-                font.pixelSize: 12
-            }
-
-            GridLayout {
-                columns: 2
-                columnSpacing: 24
-                rowSpacing: 6
-                Layout.fillWidth: true
-
-                Repeater {
-                    model: [
-                        { l: i18n.t.durL, v: T.fmtDuration(detailDialog.session.duration || 0) },
-                        { l: i18n.t.distL, v: T.fmtKm(detailDialog.session.distance || 0) + " km" },
-                        { l: i18n.t.mAvgSpeed, v: T.fmtSpeed(detailDialog.session.avg_speed || 0) + " km/h" },
-                        { l: i18n.t.mMaxSpeed, v: T.fmtSpeed(detailDialog.session.max_speed || 0) + " km/h" },
-                        { l: i18n.t.hrAvgL, v: String(detailDialog.session.hr_avg || "--") },
-                        { l: i18n.t.hrMaxL, v: String(detailDialog.session.hr_max || "--") }
-                    ]
-
-                    delegate: RowLayout {
-                        required property var modelData
-                        Label { text: modelData.l; color: T.sub; font.pixelSize: 13 }
-                        Label { text: modelData.v; color: T.text; font.pixelSize: 13; font.bold: true }
-                    }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-
-                AppButton {
-                    Layout.fillWidth: true
-                    text: i18n.t.exportGpx
-                    visible: (detailDialog.session.points || []).length > 0
-                    onClicked: {
-                        var path = store.exportGpx(detailDialog.session.id)
-                        detailDialog.close()
-                        page.toastMsg = path ? i18n.t.gpxSaved + path : i18n.t.noGpxPoints
-                        toastShow.restart()
-                    }
-                }
-
-                AppButton {
-                    text: "✕"
-                    baseColor: T.cardHi
-                    fgColor: T.danger
-                    implicitWidth: 48
-                    onClicked: {
-                        store.deleteSession(detailDialog.session.id)
-                        detailDialog.close()
-                    }
-                }
-
-                AppButton {
-                    Layout.fillWidth: true
-                    text: i18n.t.close
-                    baseColor: T.cardHi
-                    fgColor: T.text
-                    onClicked: detailDialog.close()
-                }
-            }
-        }
-    }
-
-    // ------- Toast -------
-    Rectangle {
-        id: toast
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 24
-        width: Math.min(parent.width - 32, 400)
-        radius: 12
-        color: T.cardHi
-        border.color: T.accent
-        visible: opacity > 0
-        opacity: 0
-        z: 50
-
-        Label {
-            anchors.centerIn: parent
-            width: parent.width - 24
-            text: page.toastMsg
-            color: T.text
-            font.pixelSize: 12
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-        }
-
-        SequentialAnimation {
-            id: toastShow
-            running: false
-            NumberAnimation { target: toast; property: "opacity"; from: 0; to: 1; duration: 200 }
-            PauseAnimation { duration: 3500 }
-            NumberAnimation { target: toast; property: "opacity"; to: 0; duration: 400 }
-        }
+    // ------- Session detail page (pushed on card click) -------
+    Component {
+        id: sessionDetailComponent
+        SessionDetailPage {}
     }
 }
