@@ -1,8 +1,7 @@
-"""Seguimiento de sesiones de entrenamiento: tiempo, GPS, distancia,
-velocidad, ritmo y pulsaciones.
+"""Workout session tracking: time, GPS, distance, speed, pace and heart rate.
 
-Emite propiedades observables desde QML y acumula puntos de pista
-para la exportación GPX.
+Emits observable properties for QML and accumulates track points
+for GPX export.
 """
 import math
 import time
@@ -41,7 +40,7 @@ class ActivityTracker(QObject):
         self._type = "otro"
         self._use_gps = False
         self._start_ts = 0.0
-        self._elapsed = 0            # segundos acumulados (sin pausas)
+        self._elapsed = 0            # accumulated seconds (excluding pauses)
         self._paused_at = 0.0
         self._distance = 0.0
         self._max_speed = 0.0
@@ -62,7 +61,7 @@ class ActivityTracker(QObject):
         self._tick.setInterval(1000)
         self._tick.timeout.connect(self._on_tick)
 
-    # ---------- propiedades ----------
+    # ---------- properties ----------
     def getState(self): return self._state
     def getName(self): return self._name
     def getType(self): return self._type
@@ -106,7 +105,7 @@ class ActivityTracker(QObject):
     longitude = Property(float, getLon, notify=gpsChanged)
     pointCount = Property(int, getPointCount, notify=statsChanged)
 
-    # ---------- control de sesión ----------
+    # ---------- session control ----------
     @Slot(str, str, bool)
     def start(self, name: str, actype: str, use_gps: bool):
         self.reset()
@@ -125,7 +124,7 @@ class ActivityTracker(QObject):
     @Slot()
     def pause(self):
         if self._state == RUNNING:
-            # congela el tiempo acumulado exacto (el tick sólo corre cada 1 s)
+            # freeze the exact accumulated time (tick only runs every 1 s)
             self._elapsed = time.time() - self._start_ts
             self._state = PAUSED
             self._paused_at = time.time()
@@ -135,7 +134,7 @@ class ActivityTracker(QObject):
     @Slot()
     def resume(self):
         if self._state == PAUSED:
-            # re-basa el inicio para que elapsed = acumulado + tiempo desde reanudar
+            # re-base the start so elapsed = accumulated + time since resume
             self._start_ts = time.time() - self._elapsed
             self._paused_at = 0.0
             self._state = RUNNING
@@ -144,7 +143,7 @@ class ActivityTracker(QObject):
 
     @Slot(result='QVariantMap')
     def finish(self):
-        """Devuelve un diccionario con la sesión completa y vuelve a IDLE."""
+        """Returns a dict with the full session and goes back to IDLE."""
         session = {
             "name": self._name,
             "type": self._type,
@@ -201,7 +200,7 @@ class ActivityTracker(QObject):
         self.gpsChanged.emit()
         self.statsChanged.emit()
 
-    # ---------- pulsaciones ----------
+    # ---------- heart rate ----------
     @Slot(int)
     def setHeartRate(self, bpm: int):
         if self._state == IDLE or bpm <= 0:
@@ -258,7 +257,7 @@ class ActivityTracker(QObject):
         self._has_fix = True
         self.gpsChanged.emit()
 
-        # filtrar puntos imprecisos
+        # filter imprecise points
         if acc > 40:
             return
 
@@ -266,7 +265,7 @@ class ActivityTracker(QObject):
         if self._last_fix:
             d = haversine(self._last_fix[0], self._last_fix[1], lat, lon)
             dt = max(ts - self._last_fix[2], 1)
-            # descartar saltos imposibles (>30 m/s ~ 108 km/h)
+            # discard impossible jumps (>30 m/s ~ 108 km/h)
             if d / dt < 30:
                 speed = d / dt
                 self._distance += d

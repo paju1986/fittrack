@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Simula clicks reales (QMouseEvent) sobre los botones y reporta el estado del StackView."""
+"""Simulates real clicks (QMouseEvent) on buttons and reports StackView state."""
 import os, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-# plataforma real (igual que screenshot.py)
+# real platform (same as screenshot.py)
 from PySide6.QtGui import QGuiApplication, QMouseEvent
 from PySide6.QtCore import Qt, QPoint, QPointF, QEvent, QTimer
 from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuick import QQuickWindow  # necesario para el wrapper correcto
+from PySide6.QtQuick import QQuickWindow  # needed for the correct wrapper
 
 app = QGuiApplication(sys.argv)
 from PySide6.QtCore import qInstallMessageHandler

@@ -165,7 +165,7 @@ Popup {
                 if (list[i].address === address) return
             }
             list.push({ name: name, address: address, rssi: rssi })
-            // Polar/H9 primero
+            // Polar/H9 first
             list.sort(function (a, b) {
                 var pa = (a.name.toLowerCase().includes("polar") || a.name.toLowerCase().includes("h9")) ? 0 : 1
                 var pb = (b.name.toLowerCase().includes("polar") || b.name.toLowerCase().includes("h9")) ? 0 : 1

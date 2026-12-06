@@ -26,7 +26,7 @@ Page {
         anchors.margins: 16
         spacing: 12
 
-        // ------- Cabecera -------
+        // ------- Header -------
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -47,7 +47,7 @@ Page {
                 Layout.fillWidth: true
             }
 
-            // Chip de pulsaciones
+            // Heart rate chip
             Rectangle {
                 id: hrChip
                 Layout.alignment: Qt.AlignVCenter
@@ -102,7 +102,7 @@ Page {
             visible: text.length > 0
         }
 
-        // ------- Lista de entrenamientos -------
+        // ------- Workout list -------
         Label {
             text: "Mis entrenamientos"
             color: T.sub
@@ -208,7 +208,7 @@ Page {
             }
         }
 
-        // ------- Botón nuevo -------
+        // ------- New button -------
         AppButton {
             Layout.fillWidth: true
             text: "＋  Nuevo entrenamiento"
@@ -220,7 +220,7 @@ Page {
     Component { id: historyComponent; HistoryPage {} }
     Component { id: optionsComponent; OptionsPage {} }
 
-    // ------- Menú hamburguesa -------
+    // ------- Hamburger menu -------
     Popup {
         id: menuPopup
         modal: true

@@ -52,7 +52,7 @@ Page {
                 width: parent.width
                 spacing: 12
 
-                // ------- Tus datos -------
+                // ------- Your data -------
                 Rectangle {
                     width: parent.width
                     height: datosCol.implicitHeight + 28
@@ -143,7 +143,7 @@ Page {
                     }
                 }
 
-                // ------- Pulsómetro -------
+                // ------- Heart rate monitor -------
                 Rectangle {
                     width: parent.width
                     height: hrDevCol.implicitHeight + 28
@@ -183,7 +183,7 @@ Page {
                     }
                 }
 
-                // ------- FC máxima estimada -------
+                // ------- Estimated max HR -------
                 Rectangle {
                     width: parent.width
                     height: hrCol.implicitHeight + 24
@@ -229,7 +229,7 @@ Page {
                     }
                 }
 
-                // ------- Tabla de zonas -------
+                // ------- Zones table -------
                 Rectangle {
                     width: parent.width
                     visible: page.hrMax > 0

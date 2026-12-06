@@ -100,7 +100,7 @@ Page {
             }
         }
 
-        // GPS solo para actividades de exterior
+        // GPS only for outdoor activities
         Rectangle {
             Layout.fillWidth: true
             visible: T.typeInfo(page.selectedType).outdoor

@@ -47,7 +47,7 @@ Page {
         anchors.margins: 16
         spacing: 12
 
-        // ------- Cabecera -------
+        // ------- Header -------
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -79,7 +79,7 @@ Page {
             }
         }
 
-        // ------- Cronómetro -------
+        // ------- Timer -------
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 92
@@ -96,7 +96,7 @@ Page {
             }
         }
 
-        // ------- Pulsaciones -------
+        // ------- Heart rate -------
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 122
@@ -171,7 +171,7 @@ Page {
             }
         }
 
-        // ------- Métricas -------
+        // ------- Metrics -------
         GridLayout {
             Layout.fillWidth: true
             columns: 3
@@ -223,7 +223,7 @@ Page {
             }
         }
 
-        // ------- GPS + mapa -------
+        // ------- GPS + map -------
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? 150 : 0
@@ -306,7 +306,7 @@ Page {
 
         Item { Layout.fillHeight: true }
 
-        // ------- Controles -------
+        // ------- Controls -------
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -329,7 +329,7 @@ Page {
         }
     }
 
-    // ------- Diálogo fin -------
+    // ------- Finish dialog -------
     Popup {
         id: finishDialog
         modal: true
@@ -381,7 +381,7 @@ Page {
         }
     }
 
-    // ------- Toast GPX -------
+    // ------- GPX toast -------
     Rectangle {
         id: toast
         anchors.bottom: parent.bottom

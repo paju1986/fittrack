@@ -1,8 +1,8 @@
-"""Monitor de pulsaciones Bluetooth LE (Polar H9 y compatibles).
+"""Bluetooth LE heart rate monitor (Polar H9 and compatibles).
 
-Usa QLowEnergyController para descubrir el servicio Heart Rate (0x180D),
-suscribirse a la característica Heart Rate Measurement (0x2A37) y
-descomprimir la medición en pulsaciones por minuto.
+Uses QLowEnergyController to discover the Heart Rate service (0x180D),
+subscribe to the Heart Rate Measurement characteristic (0x2A37) and
+decompress the measurement into beats per minute.
 """
 from PySide6.QtCore import QObject, Signal, Property, QByteArray, QUuid, Slot
 from PySide6.QtBluetooth import (
@@ -21,16 +21,16 @@ HR_CCC = _uuid("00002902-0000-1000-8000-00805f9b34fb")
 
 
 class HeartRateMonitor(QObject):
-    # Propiedades expuestas a QML
+    # Properties exposed to QML
     bpmChanged = Signal()
     connectedChanged = Signal()
     scanningChanged = Signal()
     statusChanged = Signal()
     deviceNameChanged = Signal()
 
-    # Señales para la UI
-    deviceFound = Signal(str, str, int)   # nombre, dirección, rssi
-    deviceLost = Signal(str)              # dirección
+    # Signals for the UI
+    deviceFound = Signal(str, str, int)   # name, address, rssi
+    deviceLost = Signal(str)              # address
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -43,7 +43,7 @@ class HeartRateMonitor(QObject):
         self._ctrl = None
         self._service = None
 
-    # ------- propiedades -------
+    # ------- properties -------
     def getBpm(self): return self._bpm
     def getConnected(self): return self._connected
     def getScanning(self): return self._scanning
@@ -56,7 +56,7 @@ class HeartRateMonitor(QObject):
     statusText = Property(str, getStatus, notify=statusChanged)
     deviceName = Property(str, getDeviceName, notify=deviceNameChanged)
 
-    # ------- API para QML -------
+    # ------- API for QML -------
     @Slot()
     def startScan(self):
         if self._scanning:
@@ -118,7 +118,7 @@ class HeartRateMonitor(QObject):
         self.bpmChanged.emit()
         self.statusChanged.emit()
 
-    # ------- internos -------
+    # ------- internals -------
     def _teardown(self):
         if self._ctrl:
             try:
@@ -188,7 +188,7 @@ class HeartRateMonitor(QObject):
                 return
             self._target_char = target
             target.valueChanged.connect(self._on_hr_value)
-            # Activar notificaciones (CCC = 0x2902 -> 0x0100)
+            # Enable notifications (CCC = 0x2902 -> 0x0100)
             descs = []
             try:
                 descs = target.descriptors()

@@ -1,7 +1,7 @@
-"""Perfil del usuario: datos físicos y persistencia en ~/FitTrack/profile.json.
+"""User profile: physical data and persistence in ~/FitTrack/profile.json.
 
-La FC máxima se calcula en QML (theme.js, fórmula de Tanaka) a partir de la
-edad guardada aquí; este módulo sólo almacena y expone los datos.
+Max HR is computed in QML (theme.js, Tanaka formula) from the age stored
+here; this module only stores and exposes the data.
 """
 import json
 import os
@@ -23,7 +23,7 @@ class Profile(QObject):
         self._age = 0
         self._load()
 
-    # ---------- propiedades ----------
+    # ---------- properties ----------
     def getWeight(self): return self._weight
     def getHeight(self): return self._height
     def getSex(self): return self._sex
@@ -49,7 +49,7 @@ class Profile(QObject):
         self._save()
         self.profileChanged.emit()
 
-    # ---------- persistencia ----------
+    # ---------- persistence ----------
     def _load(self):
         try:
             with open(PROFILE_FILE, "r", encoding="utf-8") as f:

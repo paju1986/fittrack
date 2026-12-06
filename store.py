@@ -1,9 +1,9 @@
-"""Almacenamiento de workouts, sesiones y exportación GPX.
+"""Storage for workouts, sessions and GPX export.
 
-Datos en ~/FitTrack:
-  workouts.json          plantillas de entrenamiento
-  sesiones/<id>.json     sesiones completas (con puntos GPS/HR)
-  gpx/<id>.gpx           exportaciones GPX
+Data in ~/FitTrack:
+  workouts.json          workout templates
+  sesiones/<id>.json     full sessions (with GPS/HR points)
+  gpx/<id>.gpx           GPX exports
 """
 import json
 import os
@@ -84,7 +84,7 @@ class WorkoutStore(QObject):
             json.dump(workouts, f, ensure_ascii=False, indent=2)
         self.workoutsChanged.emit()
 
-    # ---------- sesiones ----------
+    # ---------- sessions ----------
     @Slot(result='QVariantList')
     def getSessions(self):
         _ensure_dirs()
@@ -106,7 +106,7 @@ class WorkoutStore(QObject):
 
     @Slot('QVariantMap', result=str)
     def saveSession(self, session: dict):
-        """Guarda la sesión devuelta por ActivityTracker.finish()."""
+        """Stores the session returned by ActivityTracker.finish()."""
         _ensure_dirs()
         sid = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + _slug(session.get("name", "entreno"))
         session = dict(session)
@@ -135,7 +135,7 @@ class WorkoutStore(QObject):
     # ---------- GPX ----------
     @Slot(str, result=str)
     def exportGpx(self, sid: str):
-        """Genera el GPX de una sesión guardada y devuelve la ruta."""
+        """Generates the GPX of a stored session and returns its path."""
         session = self.loadSession(sid)
         if not session:
             return ""

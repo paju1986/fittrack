@@ -122,7 +122,7 @@ Page {
         }
     }
 
-    // ------- Detalle -------
+    // ------- Details -------
     Popup {
         id: detailDialog
         modal: true

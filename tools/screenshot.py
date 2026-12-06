@@ -1,6 +1,6 @@
-"""Captura pantallas de la app para verificación visual.
+"""Captures app screens for visual verification.
 
-Uso: python3 tools/screenshot.py [home|new|dashboard|history]
+Usage: python3 tools/screenshot.py [home|new|dashboard|history]
 """
 import math
 import os
@@ -34,7 +34,7 @@ def main():
     store = WorkoutStore()
     profile = Profile()
     if MODE == "dashboard" and profile.getAge() == 0:
-        profile._age = 35  # demo en memoria, no persistido
+        profile._age = 35  # in-memory demo, not persisted
     hr.bpmChanged.connect(lambda: tracker.setHeartRate(hr.getBpm()))
 
     if not store.getWorkouts():

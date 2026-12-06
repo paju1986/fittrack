@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""FitTrack — app de fitness Qt/QML.
+"""FitTrack — Qt/QML fitness app.
 
-Backend: pulsaciones Polar H9 (BLE), GPS, temporizador, almacenamiento y GPX.
+Backend: Polar H9 heart rate (BLE), GPS, timer, storage and GPX.
 """
 import os
 import sys
@@ -28,7 +28,7 @@ def main():
     store = WorkoutStore()
     profile = Profile()
 
-    # alimentar el tracker con las pulsaciones
+    # feed the tracker with heart rate
     hr.bpmChanged.connect(lambda: tracker.setHeartRate(hr.getBpm()))
 
     engine = QQmlApplicationEngine()
