@@ -12,6 +12,7 @@ ES = {
     # home / navegación
     "history": "Historial",
     "close": "Cerrar",
+        "cancel": "Cancelar", "delete": "Borrar", "confirmDelete": "¿Borrar esta sesión? No se puede deshacer.",
     "options": "Opciones",
     "optionsBtn": "⚙  Opciones",
     "menu": "Menú",
@@ -108,6 +109,7 @@ ES = {
 EN = {
     "history": "History",
     "close": "Close",
+        "cancel": "Cancel", "delete": "Delete", "confirmDelete": "Delete this session? This cannot be undone.",
     "options": "Options",
     "optionsBtn": "⚙  Options",
     "menu": "Menu",
@@ -196,7 +198,8 @@ EN = {
 }
 
 FR = {
-    "history": "Historique", "close": "Fermer", "options": "Options",
+    "history": "Historique", "close": "Fermer",
+        "cancel": "Annuler", "delete": "Supprimer", "confirmDelete": "Supprimer cette séance ? Irréversible.", "options": "Options",
     "optionsBtn": "⚙  Options", "menu": "Menu", "myWorkouts": "Mes entraînements",
     "emptyHome": "Pas encore d'entraînements.\nCréez-en un avec le bouton ci-dessous.",
     "newWorkoutBtn": "＋  Nouvel entraînement", "newWorkout": "Nouvel entraînement",
@@ -237,7 +240,8 @@ FR = {
 }
 
 IT = {
-    "history": "Cronologia", "close": "Chiudi", "options": "Opzioni",
+    "history": "Cronologia", "close": "Chiudi",
+        "cancel": "Annulla", "delete": "Elimina", "confirmDelete": "Eliminare questa sessione? Irreversibile.", "options": "Opzioni",
     "optionsBtn": "⚙  Opzioni", "menu": "Menu", "myWorkouts": "I miei allenamenti",
     "emptyHome": "Ancora nessun allenamento.\nCrealone uno col pulsante qui sotto.",
     "newWorkoutBtn": "＋  Nuovo allenamento", "newWorkout": "Nuovo allenamento",
@@ -278,7 +282,8 @@ IT = {
 }
 
 DE = {
-    "history": "Verlauf", "close": "Schließen", "options": "Optionen",
+    "history": "Verlauf", "close": "Schließen",
+        "cancel": "Abbrechen", "delete": "Löschen", "confirmDelete": "Diese Session löschen? Nicht umkehrbar.", "options": "Optionen",
     "optionsBtn": "⚙  Optionen", "menu": "Menü", "myWorkouts": "Meine Workouts",
     "emptyHome": "Noch keine Workouts.\nErstelle einen mit der Schaltfläche unten.",
     "newWorkoutBtn": "＋  Neues Workout", "newWorkout": "Neues Workout",
@@ -319,7 +324,8 @@ DE = {
 }
 
 RU = {
-    "history": "История", "close": "Закрыть", "options": "Настройки",
+    "history": "История", "close": "Закрыть",
+        "cancel": "Отмена", "delete": "Удалить", "confirmDelete": "Удалить эту сессию? Безвозвратно.", "options": "Настройки",
     "optionsBtn": "⚙  Настройки", "menu": "Меню", "myWorkouts": "Мои тренировки",
     "emptyHome": "Пока нет тренировок.\nСоздайте новую кнопкой внизу.",
     "newWorkoutBtn": "＋  Новая тренировка", "newWorkout": "Новая тренировка",
@@ -360,7 +366,8 @@ RU = {
 }
 
 ZH = {
-    "history": "历史记录", "close": "关闭", "options": "选项",
+    "history": "历史记录", "close": "关闭",
+        "cancel": "取消", "delete": "删除", "confirmDelete": "删除此会话？无法撤销。", "options": "选项",
     "optionsBtn": "⚙  选项", "menu": "菜单", "myWorkouts": "我的训练",
     "emptyHome": "还没有训练。\n用下面的按钮新建一个。",
     "newWorkoutBtn": "＋  新建训练", "newWorkout": "新建训练",
@@ -400,7 +407,8 @@ ZH = {
 }
 
 PT = {
-    "history": "Histórico", "close": "Fechar", "options": "Opções",
+    "history": "Histórico", "close": "Fechar",
+        "cancel": "Cancelar", "delete": "Eliminar", "confirmDelete": "Eliminar esta sessão? Irreversível.", "options": "Opções",
     "optionsBtn": "⚙  Opções", "menu": "Menu", "myWorkouts": "Os meus treinos",
     "emptyHome": "Ainda não há treinos.\nCria um com o botão abaixo.",
     "newWorkoutBtn": "＋  Novo treino", "newWorkout": "Novo treino",
@@ -441,7 +449,8 @@ PT = {
 }
 
 RO = {
-    "history": "Istoric", "close": "Închide", "options": "Opțiuni",
+    "history": "Istoric", "close": "Închide",
+        "cancel": "Anulare", "delete": "Șterge", "confirmDelete": "Ștergi această sesiune? Irecuribil.", "options": "Opțiuni",
     "optionsBtn": "⚙  Opțiuni", "menu": "Meniu", "myWorkouts": "Antrenamentele mele",
     "emptyHome": "Încă nu ai antrenamente.\nCrează unul cu butonul de mai jos.",
     "newWorkoutBtn": "＋  Antrenament nou", "newWorkout": "Antrenament nou",
@@ -482,7 +491,8 @@ RO = {
 }
 
 JA = {
-    "history": "履歴", "close": "閉じる", "options": "設定",
+    "history": "履歴", "close": "閉じる",
+        "cancel": "キャンセル", "delete": "削除", "confirmDelete": "このセッションを削除しますか？元に戻せません。", "options": "設定",
     "optionsBtn": "⚙  設定", "menu": "メニュー", "myWorkouts": "マイワークアウト",
     "emptyHome": "ワークアウトがまだありません。\n下のボタンで新規作成。",
     "newWorkoutBtn": "＋  新規ワークアウト", "newWorkout": "新規ワークアウト",

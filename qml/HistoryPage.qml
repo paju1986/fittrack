@@ -97,7 +97,6 @@ Page {
                                 }
                             }
 
-                            Label { text: "›"; color: T.sub; font.pixelSize: 22 }
                         }
 
                         MouseArea {
@@ -105,6 +104,22 @@ Page {
                             anchors.fill: parent
                             onClicked: page.stack.push(sessionDetailComponent,
                                                         { session: modelData })
+                        }
+
+                        AppButton {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitWidth: 40
+                            implicitHeight: 40
+                            text: "✕"
+                            baseColor: T.cardHi
+                            fgColor: T.danger
+                            fontPx: 14
+                            onClicked: {
+                                confirmDialog.session = modelData
+                                confirmDialog.open()
+                            }
                         }
                     }
                 }
@@ -117,6 +132,61 @@ Page {
                     horizontalAlignment: Text.AlignHCenter
                     width: parent.width
                     topPadding: 30
+                }
+            }
+        }
+    }
+
+    // ------- Delete confirmation -------
+    Popup {
+        id: confirmDialog
+        modal: true
+        anchors.centerIn: Overlay.overlay ? Overlay.overlay : parent
+        width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 32, 380)
+        padding: 18
+        property var session: ({})
+        background: Rectangle { radius: 18; color: T.card; border.color: T.cardHi }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 12
+
+            Label {
+                text: i18n.t.confirmDelete
+                color: T.text
+                font.pixelSize: 15
+                font.bold: true
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: confirmDialog.session.name || ""
+                color: T.sub
+                font.pixelSize: 13
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                AppButton {
+                    Layout.fillWidth: true
+                    text: i18n.t.cancel
+                    baseColor: T.cardHi
+                    fgColor: T.text
+                    onClicked: confirmDialog.close()
+                }
+                AppButton {
+                    Layout.fillWidth: true
+                    text: i18n.t.delete
+                    baseColor: T.danger
+                    fgColor: "white"
+                    onClicked: {
+                        store.deleteSession(confirmDialog.session.id)
+                        confirmDialog.close()
+                    }
                 }
             }
         }

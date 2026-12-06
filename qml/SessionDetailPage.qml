@@ -83,26 +83,15 @@ Page {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
+            visible: (page.session.points || []).length > 0
 
             AppButton {
                 Layout.fillWidth: true
                 text: i18n.t.exportGpx
-                visible: (page.session.points || []).length > 0
                 onClicked: {
                     var path = store.exportGpx(page.session.id)
                     page.toastMsg = path ? i18n.t.gpxSaved + path : i18n.t.noGpxPoints
                     toastShow.restart()
-                }
-            }
-
-            AppButton {
-                text: "✕"
-                baseColor: T.cardHi
-                fgColor: T.danger
-                implicitWidth: 48
-                onClicked: {
-                    store.deleteSession(page.session.id)
-                    page.stack.pop()
                 }
             }
         }
