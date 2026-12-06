@@ -166,22 +166,65 @@ Page {
                             font.pixelSize: 11
                             font.bold: true
                         }
-                        RowLayout {
+                        ComboBox {
+                            id: langCombo
                             Layout.fillWidth: true
-                            spacing: 8
-                            AppButton {
-                                Layout.fillWidth: true
-                                text: "Español"
-                                baseColor: i18n.lang === "es" ? T.accent : T.cardHi
-                                fgColor: i18n.lang === "es" ? T.bg : T.text
-                                onClicked: i18n.setLang("es")
+                            implicitHeight: 44
+                            model: i18n.langs
+                            textRole: "name"
+                            currentIndex: {
+                                for (var i = 0; i < i18n.langs.length; i++)
+                                    if (i18n.langs[i].code === i18n.lang) return i
+                                return 0
                             }
-                            AppButton {
-                                Layout.fillWidth: true
-                                text: "English"
-                                baseColor: i18n.lang === "en" ? T.accent : T.cardHi
-                                fgColor: i18n.lang === "en" ? T.bg : T.text
-                                onClicked: i18n.setLang("en")
+                            onActivated: function (index) {
+                                i18n.setLang(i18n.langs[index].code)
+                            }
+                            contentItem: Text {
+                                text: langCombo.displayText
+                                color: T.text
+                                font.pixelSize: 14
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: 12
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: T.cardHi
+                                border.color: langCombo.activeFocus ? T.accent : T.cardHi
+                                border.width: 1
+                            }
+                            delegate: ItemDelegate {
+                                width: langCombo.width
+                                height: 40
+                                contentItem: Text {
+                                    text: i18n.langs[index].name
+                                    color: highlighted ? T.bg : T.text
+                                    font.pixelSize: 14
+                                    verticalAlignment: Text.AlignVCenter
+                                    leftPadding: 12
+                                }
+                                highlighted: langCombo.highlightedIndex === index
+                                background: Rectangle {
+                                    color: highlighted ? T.accent : T.card
+                                }
+                            }
+                            popup: Popup {
+                                y: langCombo.height + 2
+                                width: langCombo.width
+                                implicitHeight: contentItem.implicitHeight + 2
+                                padding: 1
+                                contentItem: ListView {
+                                    clip: true
+                                    implicitHeight: contentHeight
+                                    model: langCombo.popup.visible ? langCombo.delegateModel : null
+                                    currentIndex: langCombo.highlightedIndex
+                                }
+                                background: Rectangle {
+                                    radius: 10
+                                    color: T.card
+                                    border.color: T.cardHi
+                                    border.width: 1
+                                }
                             }
                         }
                     }

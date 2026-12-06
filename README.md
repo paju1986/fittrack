@@ -31,7 +31,8 @@ distance, speed, pace and a real-time track map. Everything is exportable to
   valid **GPX 1.1** (every track point with time and heart rate via
   `gpxtpx:TrackPointExtension`), compatible with Garmin/Strava.
 - **Mobile-adaptable UI**: anchored layouts and large touch controls; dark
-  theme. (The UI text is currently in Spanish.)
+  theme. **Multilingual**: 10 languages (ES, EN, FR, IT, DE, RU, ZH, PT, RO,
+  JA), switchable live from Options → Language combo.
 
 ## Requirements
 
