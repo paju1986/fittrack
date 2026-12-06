@@ -127,7 +127,7 @@ Page {
         id: detailDialog
         modal: true
         anchors.centerIn: Overlay.overlay
-        width: Math.min(Overlay.overlay.width - 32, 420)
+        width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 32, 420)
         padding: 18
         property var session: ({})
         background: Rectangle { radius: 18; color: T.card; border.color: T.cardHi }

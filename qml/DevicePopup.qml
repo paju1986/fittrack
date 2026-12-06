@@ -7,7 +7,7 @@ Popup {
     id: popup
     modal: true
     anchors.centerIn: Overlay.overlay
-    width: Math.min(Overlay.overlay.width - 32, 420)
+    width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 32, 420)
     padding: 16
     closePolicy: Popup.CloseOnPressOutside
 

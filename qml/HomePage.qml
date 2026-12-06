@@ -225,7 +225,7 @@ Page {
         id: menuPopup
         modal: true
         anchors.centerIn: Overlay.overlay
-        width: Math.min(Overlay.overlay.width - 64, 300)
+        width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 64, 300)
         padding: 14
         background: Rectangle { radius: 18; color: T.card; border.color: T.cardHi }
 

@@ -334,7 +334,7 @@ Page {
         id: finishDialog
         modal: true
         anchors.centerIn: Overlay.overlay
-        width: Math.min(Overlay.overlay.width - 48, 360)
+        width: Math.min((Overlay.overlay ? Overlay.overlay.width : 480) - 48, 360)
         padding: 18
         background: Rectangle { radius: 18; color: T.card; border.color: T.cardHi }
 
@@ -376,6 +376,18 @@ Page {
                         finishDialog.close()
                         page.finishWorkout(tracker.useGps)
                     }
+                }
+            }
+
+            AppButton {
+                Layout.fillWidth: true
+                text: i18n.t.discard
+                baseColor: T.cardHi
+                fgColor: T.heart
+                onClicked: {
+                    finishDialog.close()
+                    tracker.cancel()   // salir sin guardar
+                    page.stack.pop()
                 }
             }
         }
