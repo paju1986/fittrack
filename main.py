@@ -19,10 +19,39 @@ from profile import Profile                  # noqa: E402
 from i18n import I18n                        # noqa: E402
 
 
+def _fix_wayland_env():
+    """Some mobile launchers do not export WAYLAND_DISPLAY to the apps they
+    start; without it Qt falls back to the offscreen plugin and no window
+    appears. Detect a wayland socket as a fallback before Qt starts."""
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
+        return
+    import glob
+    for pat in ("/run/user/*/wayland-[0-9]*", "/run/flatpak/wayland-*"):
+        for path in sorted(glob.glob(pat)):
+            if os.path.exists(path):
+                os.environ["WAYLAND_DISPLAY"] = os.path.basename(path)
+                os.environ["QT_QPA_PLATFORM"] = "wayland"
+                return
+
+
 def main():
+    _fix_wayland_env()
     app = QGuiApplication(sys.argv)
     app.setApplicationName("FitTrack")
     app.setOrganizationName("FitTrack")
+
+    # diagnostic: record what the launch environment looked like
+    try:
+        data_dir = os.path.expanduser("~/FitTrack")
+        os.makedirs(data_dir, exist_ok=True)
+        with open(os.path.join(data_dir, "last_launch.txt"), "w") as fh:
+            fh.write(
+                "platform=%s wayland=%s display=%s session=%s\n"
+                % (app.platformName(), os.environ.get("WAYLAND_DISPLAY"),
+                   os.environ.get("DISPLAY"), os.environ.get("XDG_SESSION_TYPE"))
+            )
+    except OSError:
+        pass
 
     hr = HeartRateMonitor()
     tracker = ActivityTracker()
