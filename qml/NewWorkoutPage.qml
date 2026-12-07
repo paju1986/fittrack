@@ -156,11 +156,15 @@ Page {
                     color: T.text
                     font.pixelSize: 13
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 60
                     wrapMode: Text.WordWrap
                 }
                 Switch {
                     id: gpsSwitch
                     checked: true
+                    Layout.preferredWidth: 46
+                    Layout.minimumWidth: 46
+                    Layout.maximumWidth: 46
                     contentItem: Item {}
                     indicator: Rectangle {
                         implicitWidth: 46
