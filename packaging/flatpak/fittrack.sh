@@ -13,5 +13,9 @@ if [ -z "$WAYLAND_DISPLAY" ] && [ -z "$DISPLAY" ]; then
         fi
     done
 fi
+# On KDE desktops QtQuick.Controls tries to load the Breeze style, which is
+# not present in this sandbox; without pinning the style the QML import fails
+# and the app exits before showing a window.
 LD_LIBRARY_PATH="/app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-PYTHONPATH="$PY_SP" exec python3 /app/lib/fittrack/main.py "$@"
+PYTHONPATH="$PY_SP" QT_QUICK_CONTROLS_STYLE="${QT_QUICK_CONTROLS_STYLE:-Basic}" \
+exec python3 /app/lib/fittrack/main.py "$@"

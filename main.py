@@ -36,6 +36,7 @@ def _fix_wayland_env():
 
 def main():
     _fix_wayland_env()
+    data_dir = os.path.expanduser("~/FitTrack")
     app = QGuiApplication(sys.argv)
     app.setApplicationName("FitTrack")
     app.setOrganizationName("FitTrack")
@@ -74,7 +75,31 @@ def main():
     engine.load(os.path.join(HERE, "qml", "main.qml"))
     if not engine.rootObjects():
         sys.exit(1)
-    sys.exit(app.exec())
+
+    # optional self-screenshot for debugging (FITTRACK_SHOT=/path.png)
+    shot_path = os.environ.get("FITTRACK_SHOT")
+    if shot_path:
+        from PySide6.QtCore import QTimer
+
+        def _shot():
+            from PySide6.QtQuick import QQuickWindow
+            roots = engine.rootObjects()
+            if roots:
+                img = QQuickWindow.grabWindow(roots[0])
+                img.save(shot_path)
+
+        QTimer.singleShot(4000, _shot)
+
+    rc = app.exec()
+    try:
+        with open(os.path.join(data_dir, "last_exit.txt"), "a") as fh:
+            fh.write("rc=%s platform=%s wayland=%s session=%s\n"
+                     % (rc, app.platformName(),
+                        os.environ.get("WAYLAND_DISPLAY"),
+                        os.environ.get("XDG_SESSION_TYPE")))
+    except OSError:
+        pass
+    return rc
 
 
 if __name__ == "__main__":
