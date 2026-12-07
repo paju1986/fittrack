@@ -118,6 +118,11 @@ Page {
 
         ScrollView {
             id: listScroll
+            contentWidth: page.wide ? listColumn.width : width
+            contentHeight: page.wide ? height : listColumn.height
+            Component.onCompleted: Qt.callLater(function () {
+                console.log("FT INIT2 w", width, "cw", contentWidth, "ch", contentHeight)
+            })
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -129,6 +134,8 @@ Page {
 
             GridLayout {
                 id: listColumn
+                width: page.wide ? (page.cols * page.cardW + (page.cols - 1) * 8)
+                                : listScroll.width
                 columnSpacing: 8
                 rowSpacing: 8
                 columns: page.wide ? page.cols : 1
@@ -141,7 +148,7 @@ Page {
                         width: page.cardW
                         height: 64
                         radius: 14
-                        color: rowMa.pressed ? T.cardHi : T.card
+                        color: rowTap.pressed ? T.cardHi : T.card
 
                         RowLayout {
                             id: rowContent
@@ -194,11 +201,9 @@ Page {
                             }
                         }
 
-                        MouseArea {
-                            id: rowMa
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton
-                            onClicked: {
+                        TapHandler {
+                            id: rowTap
+                            onTapped: {
                                 tracker.start(modelData.name, modelData.type, modelData.gps)
                                 page.stack.push(dashboardComponent)
                             }
