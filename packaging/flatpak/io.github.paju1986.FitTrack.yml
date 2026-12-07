@@ -7,6 +7,7 @@ finish-args:
   # Pantalla
   - --share=ipc
   - --socket=wayland
+  - --filesystem=/run/user
   - --socket=fallback-x11
   - --device=dri
   # Pulsómetro Polar H9 (BlueZ)
