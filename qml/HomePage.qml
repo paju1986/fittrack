@@ -5,6 +5,7 @@ import "theme.js" as T
 
 Page {
     id: page
+    readonly property bool wide: page.width > page.height
     property var stack: stackView
     background: Rectangle { color: T.bg }
 
@@ -113,22 +114,29 @@ Page {
         }
 
         ScrollView {
+            id: listScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             ScrollBar.vertical: ScrollBar {}
 
-            Column {
+            Item {
+                width: listScroll.width
+                height: listColumn.height
+
+            GridLayout {
                 id: listColumn
                 width: parent.width
-                spacing: 8
+                columnSpacing: 8
+                rowSpacing: 8
+                columns: page.wide ? 2 : 1
 
                 Repeater {
                     model: page.workouts
 
                     delegate: Rectangle {
                         required property var modelData
-                        width: listColumn.width
+                        width: page.wide ? (listColumn.width - 8) / 2 : listColumn.width
                         height: 64
                         radius: 14
                         color: rowMa.pressed ? T.cardHi : T.card
@@ -198,6 +206,7 @@ Page {
 
                 Label {
                     visible: page.workouts.length === 0
+                    Layout.columnSpan: page.wide ? 2 : 1
                     text: i18n.t.emptyHome
                     color: T.sub
                     font.pixelSize: 14
@@ -205,6 +214,7 @@ Page {
                     width: parent.width
                     topPadding: 30
                 }
+            }
             }
         }
 
