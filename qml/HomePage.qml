@@ -6,6 +6,9 @@ import "theme.js" as T
 Page {
     id: page
     readonly property bool wide: page.width > page.height
+    readonly property int rowsFit: page.wide ? 2 : 1
+    readonly property int cols: Math.max(1, Math.ceil(workouts.length / rowsFit))
+    readonly property real cardW: page.wide ? (listScroll.width - 8) / 2 : listScroll.width
     property var stack: stackView
     background: Rectangle { color: T.bg }
 
@@ -121,22 +124,21 @@ Page {
             ScrollBar.vertical: ScrollBar {}
 
             Item {
-                width: listScroll.width
+                width: Math.max(listScroll.width, listColumn.width)
                 height: listColumn.height
 
             GridLayout {
                 id: listColumn
-                width: parent.width
                 columnSpacing: 8
                 rowSpacing: 8
-                columns: page.wide ? 2 : 1
+                columns: page.wide ? page.cols : 1
 
                 Repeater {
                     model: page.workouts
 
                     delegate: Rectangle {
                         required property var modelData
-                        width: page.wide ? (listColumn.width - 8) / 2 : listColumn.width
+                        width: page.cardW
                         height: 64
                         radius: 14
                         color: rowMa.pressed ? T.cardHi : T.card
@@ -206,7 +208,7 @@ Page {
 
                 Label {
                     visible: page.workouts.length === 0
-                    Layout.columnSpan: page.wide ? 2 : 1
+                    Layout.columnSpan: page.cols
                     text: i18n.t.emptyHome
                     color: T.sub
                     font.pixelSize: 14
