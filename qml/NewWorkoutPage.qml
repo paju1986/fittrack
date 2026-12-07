@@ -9,6 +9,7 @@ Page {
     background: Rectangle { color: T.bg }
 
     property string selectedType: "correr"
+    readonly property bool wide: page.width > page.height
 
     ColumnLayout {
         anchors.fill: parent
@@ -33,11 +34,32 @@ Page {
             }
         }
 
-        Label { text: i18n.t.nameLabel; color: T.sub; font.pixelSize: 13; font.bold: true }
+        // ------- Body: single column in portrait, two columns in landscape -------
+        GridLayout {
+            id: body
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 12
+
+        Label {
+            text: i18n.t.nameLabel
+            color: T.sub
+            font.pixelSize: 13
+            font.bold: true
+            Layout.column: 0
+            Layout.row: page.wide ? 0 : 0
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+        }
 
         TextField {
             id: nameField
             Layout.fillWidth: true
+            Layout.column: 0
+            Layout.row: page.wide ? 1 : 1
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+
             placeholderText: i18n.t.namePlaceholder
             placeholderTextColor: T.sub
             color: T.text
@@ -52,10 +74,21 @@ Page {
             }
         }
 
-        Label { text: i18n.t.typeLabel; color: T.sub; font.pixelSize: 13; font.bold: true }
+        Label {
+            text: i18n.t.typeLabel
+            color: T.sub
+            font.pixelSize: 13
+            font.bold: true
+            Layout.column: 0
+            Layout.row: page.wide ? 2 : 2
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+        }
 
         GridLayout {
             Layout.fillWidth: true
+            Layout.column: 0
+            Layout.row: page.wide ? 3 : 3
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             columns: parent.width > 380 ? 3 : 2
             rowSpacing: 8
             columnSpacing: 8
@@ -103,6 +136,9 @@ Page {
         // GPS only for outdoor activities
         Rectangle {
             Layout.fillWidth: true
+            Layout.column: page.wide ? 1 : 0
+            Layout.row: page.wide ? 0 : 4
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             visible: T.typeInfo(page.selectedType).outdoor
             radius: 14
             color: T.card
@@ -143,10 +179,18 @@ Page {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.column: 0
+            Layout.row: page.wide ? 0 : 5
+            visible: !page.wide
+            Layout.fillHeight: !page.wide
+        }
 
         AppButton {
             Layout.fillWidth: true
+            Layout.column: page.wide ? 1 : 0
+            Layout.row: page.wide ? 1 : 6
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             text: i18n.t.saveWorkout
             enabled: nameField.text.trim().length > 0
             onClicked: {
@@ -154,6 +198,7 @@ Page {
                                  T.typeInfo(page.selectedType).outdoor && gpsSwitch.checked)
                 page.stack.pop()
             }
+        }
         }
     }
 }
