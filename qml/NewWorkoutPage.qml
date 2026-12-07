@@ -41,7 +41,7 @@ Page {
             Layout.fillHeight: true
             columns: 2
             columnSpacing: 12
-            rowSpacing: 12
+            rowSpacing: page.wide ? 8 : 12
 
         Label {
             text: i18n.t.nameLabel
@@ -65,7 +65,7 @@ Page {
             color: T.text
             font.pixelSize: 16
             leftPadding: 14
-            implicitHeight: 50
+            implicitHeight: page.wide ? 44 : 50
             background: Rectangle {
                 radius: 14
                 color: T.card
@@ -100,7 +100,7 @@ Page {
                     required property string modelData
                     readonly property bool sel: page.selectedType === modelData
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 52
+                    Layout.preferredHeight: page.wide ? 44 : 52
                     radius: 14
                     color: sel ? T.accent : T.card
                     border.color: sel ? T.accent : (chipMa.pressed ? T.cardHi : T.cardHi)
