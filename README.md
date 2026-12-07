@@ -53,6 +53,20 @@ flatpak run io.github.paju1986.FitTrack
 Permissions: Wayland/X11, BlueZ (Polar H9 over BLE), geoclue2 (GPS) and
 `~/FitTrack` (shared with the desktop install).
 
+## Prebuilt aarch64 bundle
+
+`dist/fittrack-aarch64.flatpak` is a ready-to-install bundle built natively on
+arm64 (PostmarketOS/Nura). Install it with:
+
+```bash
+flatpak install --user dist/fittrack-aarch64.flatpak   # needs org.freedesktop.Platform//26.08
+flatpak run io.github.paju1986.FitTrack
+```
+
+Rebuilding the aarch64 bundle from source is described in the Flatpak section
+above; it was produced on an arm64 machine with `flatpak-builder` plus
+`flatpak build-bundle --arch=aarch64`.
+
 ## Requirements
 
 - Python ≥ 3.10 and **PySide6 ≥ 6.5** (`pip install -r requirements.txt`).
