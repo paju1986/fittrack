@@ -7,6 +7,7 @@ Page {
     id: page
     property var stack: stackView
     property var zone: T.zoneFor(tracker.hr, T.hrMaxFor(profile.age))
+    readonly property bool wide: page.width > page.height
     background: Rectangle { color: T.bg }
 
     property var trackPts: []
@@ -79,10 +80,23 @@ Page {
             }
         }
 
+        // ------- Body: single column in portrait, two columns in landscape -------
+        GridLayout {
+            id: body
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 12
+
         // ------- Timer -------
         Rectangle {
+            Layout.column: 0
+            Layout.row: 0
             Layout.fillWidth: true
-            Layout.preferredHeight: 92
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+            Layout.fillHeight: page.wide
+            Layout.preferredHeight: page.wide ? -1 : 92
             radius: 16
             color: T.card
 
@@ -98,8 +112,12 @@ Page {
 
         // ------- Heart rate -------
         Rectangle {
+            Layout.column: 0
+            Layout.row: page.wide ? 1 : 1
             Layout.fillWidth: true
-            Layout.preferredHeight: 122
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+            Layout.fillHeight: page.wide
+            Layout.preferredHeight: page.wide ? -1 : 122
             radius: 16
             color: T.card
             border.color: hrMonitor.connected ? Qt.alpha(T.heart, 0.5) : T.cardHi
@@ -173,7 +191,11 @@ Page {
 
         // ------- Metrics -------
         GridLayout {
+            Layout.column: page.wide ? 1 : 0
+            Layout.row: page.wide ? 0 : 2
             Layout.fillWidth: true
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+            Layout.fillHeight: page.wide
             columns: 3
             rowSpacing: 8
             columnSpacing: 8
@@ -225,7 +247,11 @@ Page {
 
         // ------- GPS + map -------
         Rectangle {
+            Layout.column: page.wide ? 1 : 0
+            Layout.row: page.wide ? 1 : 3
             Layout.fillWidth: true
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
+            Layout.fillHeight: true
             Layout.preferredHeight: visible ? 150 : 0
             visible: tracker.useGps
             radius: 14
@@ -304,11 +330,12 @@ Page {
             }
         }
 
-        Item { Layout.fillHeight: true }
-
         // ------- Controls -------
         RowLayout {
+            Layout.column: 0
+            Layout.row: page.wide ? 2 : 4
             Layout.fillWidth: true
+            Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             spacing: 10
 
             AppButton {
@@ -326,6 +353,7 @@ Page {
                 fgColor: "white"
                 onClicked: finishDialog.open()
             }
+        }
         }
     }
 
