@@ -96,7 +96,7 @@ Page {
             Layout.fillWidth: true
             Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             Layout.fillHeight: page.wide
-            Layout.preferredHeight: page.wide ? -1 : 92
+            Layout.preferredHeight: page.wide ? 96 : 92
             radius: 16
             color: T.card
 
@@ -104,7 +104,7 @@ Page {
                 anchors.centerIn: parent
                 text: T.fmtDuration(tracker.elapsed)
                 color: T.text
-                font.pixelSize: 52
+                font.pixelSize: page.wide ? 34 : 52
                 font.family: "monospace"
                 font.bold: true
             }
@@ -117,7 +117,7 @@ Page {
             Layout.fillWidth: true
             Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             Layout.fillHeight: page.wide
-            Layout.preferredHeight: page.wide ? -1 : 122
+            Layout.preferredHeight: page.wide ? 84 : 122
             radius: 16
             color: T.card
             border.color: hrMonitor.connected ? Qt.alpha(T.heart, 0.5) : T.cardHi
@@ -252,7 +252,7 @@ Page {
             Layout.fillWidth: true
             Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             Layout.fillHeight: true
-            Layout.preferredHeight: visible ? 150 : 0
+            Layout.preferredHeight: visible ? (page.wide ? -1 : 150) : 0
             visible: tracker.useGps
             radius: 14
             color: T.card
@@ -356,8 +356,8 @@ Page {
 
         // ------- Controls -------
         RowLayout {
-            Layout.column: 0
-            Layout.row: page.wide ? 3 : 5
+            Layout.column: page.wide ? 1 : 0
+            Layout.row: page.wide ? 2 : 5
             Layout.fillWidth: true
             Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             spacing: 10
