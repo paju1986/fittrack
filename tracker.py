@@ -39,8 +39,10 @@ class ActivityTracker(QObject):
         self._name = ""
         self._type = "otro"
         self._use_gps = False
+        self._waiting_gps = False
         self._start_ts = 0.0
         self._elapsed = 0            # accumulated seconds (excluding pauses)
+        self._waiting_gps = False       # waiting for first GPS fix before timing
         self._paused_at = 0.0
         self._distance = 0.0
         self._max_speed = 0.0
@@ -99,6 +101,7 @@ class ActivityTracker(QObject):
     hrMax = Property(int, getHrMax, notify=statsChanged)
     hrAvg = Property(int, getHrAvg, notify=statsChanged)
     useGps = Property(bool, getUseGps, notify=gpsChanged)
+    waitingGps = Property(bool, lambda self: self._waiting_gps, notify=gpsChanged)
     hasGpsFix = Property(bool, getHasFix, notify=gpsChanged)
     accuracy = Property(float, getAccuracy, notify=gpsChanged)
     latitude = Property(float, getLat, notify=gpsChanged)
@@ -112,8 +115,9 @@ class ActivityTracker(QObject):
         self._name = name
         self._type = actype
         self._use_gps = bool(use_gps) and actype in OUTDOOR_TYPES
+        self._waiting_gps = self._use_gps
         self._state = RUNNING
-        self._start_ts = time.time()
+        self._start_ts = time.time() if not self._waiting_gps else 0.0
         self._tick.start()
         if self._use_gps:
             self._open_gps()
@@ -241,6 +245,15 @@ class ActivityTracker(QObject):
         self._has_fix = False
         self.gpsChanged.emit()
 
+    @Slot()
+    def skipGpsWait(self):
+        """Skip the GPS wait and start timing right away."""
+        if self._waiting_gps:
+            self._waiting_gps = False
+            self._start_ts = time.time() - self._elapsed
+            self.gpsChanged.emit()
+            self.statsChanged.emit()
+
     def _on_position(self, pos: QGeoPositionInfo):
         if self._state != RUNNING or not self._use_gps:
             return
@@ -255,6 +268,9 @@ class ActivityTracker(QObject):
         self._lat, self._lon = lat, lon
         self._accuracy = acc
         self._has_fix = True
+        if self._waiting_gps:
+            self._waiting_gps = False
+            self._start_ts = time.time() - self._elapsed
         self.gpsChanged.emit()
 
         # filter imprecise points
@@ -283,6 +299,6 @@ class ActivityTracker(QObject):
 
     # ---------- tick ----------
     def _on_tick(self):
-        if self._state == RUNNING:
+        if self._state == RUNNING and not self._waiting_gps:
             self._elapsed = time.time() - self._start_ts
             self.statsChanged.emit()

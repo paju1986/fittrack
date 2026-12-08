@@ -330,10 +330,34 @@ Page {
             }
         }
 
+        // ------- Waiting for GPS -------
+        Rectangle {
+            visible: tracker.waitingGps
+            Layout.column: 0
+            Layout.row: page.wide ? 2 : 4
+            Layout.fillWidth: true
+            Layout.preferredHeight: 56
+            radius: 12
+            color: T.card
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                Label { text: i18n.t.waitingGps; color: T.sub; font.pixelSize: 14 }
+                Item { Layout.fillWidth: true }
+                AppButton {
+                    text: i18n.t.skipWait
+                    baseColor: T.accent
+                    fontPx: 14
+                    onClicked: tracker.skipGpsWait()
+                }
+            }
+        }
+
         // ------- Controls -------
         RowLayout {
             Layout.column: 0
-            Layout.row: page.wide ? 2 : 4
+            Layout.row: page.wide ? 3 : 5
             Layout.fillWidth: true
             Layout.preferredWidth: page.wide ? (body.width - 12) / 2 : -1
             spacing: 10
