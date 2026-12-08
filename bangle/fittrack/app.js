@@ -15,9 +15,6 @@
  * the training zone (colour-coded).
  */
 
-var SVC = 0xFFF0;
-var CHR = 0xFFF1;
-
 var data = { st: 0, hr: 0, el: 0, dist: 0, spd: 0, hrm: 0, zone: "" };
 var connected = false;
 
@@ -86,9 +83,13 @@ function draw() {
   g.flip();
 }
 
-function onWrite(uuid, value) {
+function onWrite(buf) {
   try {
-    var d = JSON.parse(value);
+    // evt.data is an ArrayBuffer; decode it to a JSON string
+    var u8 = new Uint8Array(buf);
+    var s = "";
+    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    var d = JSON.parse(s);
     data.st = d.st | 0;
     data.hr = +d.hr || 0;
     data.el = +d.el || 0;
@@ -103,32 +104,35 @@ function onWrite(uuid, value) {
 }
 
 // ---- BLE server setup -------------------------------------------------
+// NOTE: NRF.setServices expects an OBJECT MAP {serviceUuid: {charUuid: {...}}}
+// (Espruino throws a TypeError if you pass an array), and server-side
+// writes are delivered through the per-characteristic onWrite handler.
 try {
-  NRF.setServices(
-    [{
-      uuid: SVC,
-      characteristics: [{
-        uuid: CHR,
+  NRF.setServices({
+    0xFFF0: {
+      0xFFF1: {
         value: "{}",
         readable: true,
         writable: true,
-      }],
-    }],
-    { advertiseName: "FitTrackWatch" },
-    function () { draw(); }
-  );
+        maxLen: 200,
+        onWrite: function (evt) { onWrite(evt.data); },
+      },
+    },
+  });
   NRF.on("connection", function () { connected = true; draw(); });
   NRF.on("disconnect", function () { connected = false; draw(); });
-  NRF.on("characteristicWrite", function (uuid, value) {
-    if (uuid === CHR) onWrite(uuid, value);
-  });
+  draw();
 } catch (e) {
-  // firmware without the NRF server API: show a hint
+  // show the real error instead of a generic hint
   g.clear("#0f1526");
   g.setColor("#f43f5e");
   g.setFont("6x8", 2);
   g.setFontAlign(0, 0);
-  g.drawString("BLE no disponible", 88, 88);
+  g.drawString("BLE error", 88, 70);
+  g.setFont("6x8", 1);
+  var msg = "" + e;
+  g.drawString(msg.slice(0, 22), 88, 90);
+  g.drawString(msg.slice(22, 44), 88, 100);
   g.flip();
 }
 
