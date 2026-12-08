@@ -57,7 +57,7 @@ modules:
         /app/share/icons/hicolor/scalable/apps/io.github.paju1986.FitTrack.svg
       - mkdir -p /app/lib/fittrack/qml
       - install -m644 main.py hr_monitor.py tracker.py store.py profile.py i18n.py
-        /app/lib/fittrack/
+        bangle_link.py /app/lib/fittrack/
       - install -m644 qml/*.qml qml/theme.js /app/lib/fittrack/qml/
     sources:
       - type: dir
