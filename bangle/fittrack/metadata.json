@@ -1,0 +1,11 @@
+{
+  "name": "FitTrack",
+  "id": "fittrack",
+  "version": "0.01",
+  "description": "Muestra en vivo los datos del entrenamiento (FC, tiempo, distancia, velocidad y zona) enviados por la app FitTrack por BLE.",
+  "type": "app",
+  "tags": "fittrack,ble,training,heart-rate",
+  "storage": [
+    { "name": "fittrack.app.js", "url": "fittrack.app.js" }
+  ]
+}

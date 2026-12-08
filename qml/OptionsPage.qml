@@ -270,6 +270,47 @@ Page {
                     }
                 }
 
+                // ------- Bangle.js watch -------
+                Rectangle {
+                    width: parent.width
+                    height: bgCol.implicitHeight + 24
+                    radius: 16
+                    color: T.card
+                    border.color: bangle.connected ? Qt.alpha(T.accent, 0.45) : T.cardHi
+                    border.width: 1
+
+                    ColumnLayout {
+                        id: bgCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.margins: 14
+                        spacing: 8
+
+                        Label {
+                            text: i18n.t.bangleTitle
+                            color: T.sub
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+                        Label {
+                            text: bangle.connected
+                                  ? i18n.t.connectedPrefix + bangle.deviceName
+                                  : i18n.t.bangleHint
+                            color: bangle.connected ? T.accent : T.sub
+                            font.pixelSize: 12
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                        AppButton {
+                            text: i18n.t.discoverBtn
+                            baseColor: T.cardHi
+                            fgColor: T.text
+                            onClicked: banglePopup.open()
+                        }
+                    }
+                }
+
                 // ------- Estimated max HR -------
                 Rectangle {
                     width: parent.width
@@ -389,4 +430,5 @@ Page {
     }
 
     DevicePopup { id: devicePopup }
+    BanglePopup { id: banglePopup }
 }

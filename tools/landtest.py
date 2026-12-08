@@ -13,12 +13,14 @@ from tracker import ActivityTracker
 from store import WorkoutStore
 from profile import Profile
 from i18n import I18n
+from bangle_link import BangleLink
 
 app = QGuiApplication(sys.argv)
 hr, tr, st, pr, i18 = HeartRateMonitor(), ActivityTracker(), WorkoutStore(), Profile(), I18n()
 eng = QQmlApplicationEngine()
 ctx = eng.rootContext()
-for name, obj in [("hrMonitor", hr), ("tracker", tr), ("store", st), ("profile", pr), ("i18n", i18)]:
+bangle = BangleLink(tr, hr, pr)  # keep a ref: context props don't own QObjects
+for name, obj in [("hrMonitor", hr), ("tracker", tr), ("store", st), ("profile", pr), ("i18n", i18), ("bangle", bangle)]:
     ctx.setContextProperty(name, obj)
 eng.load("qml/main.qml")
 win = None

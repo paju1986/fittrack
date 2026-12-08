@@ -17,6 +17,7 @@ from tracker import ActivityTracker          # noqa: E402
 from store import WorkoutStore               # noqa: E402
 from profile import Profile                  # noqa: E402
 from i18n import I18n                        # noqa: E402
+from bangle_link import BangleLink           # noqa: E402
 
 
 def _fix_wayland_env():
@@ -59,6 +60,7 @@ def main():
     store = WorkoutStore()
     profile = Profile()
     i18n = I18n()
+    bangle = BangleLink(tracker, hr, profile)
 
     # feed the tracker with heart rate
     hr.bpmChanged.connect(lambda: tracker.setHeartRate(hr.getBpm()))
@@ -71,6 +73,7 @@ def main():
     ctx.setContextProperty("store", store)
     ctx.setContextProperty("profile", profile)
     ctx.setContextProperty("i18n", i18n)
+    ctx.setContextProperty("bangle", bangle)
 
     engine.load(os.path.join(HERE, "qml", "main.qml"))
     if not engine.rootObjects():

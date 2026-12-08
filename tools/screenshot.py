@@ -20,6 +20,7 @@ from tracker import ActivityTracker
 from store import WorkoutStore
 from profile import Profile
 from i18n import I18n
+from bangle_link import BangleLink
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "home"
 FLAGS = {"home": None, "dashboard": "--dashboard",
@@ -89,7 +90,10 @@ def main():
     ctx.setContextProperty("tracker", tracker)
     ctx.setContextProperty("store", store)
     ctx.setContextProperty("profile", profile)
-    ctx.setContextProperty("i18n", I18n())
+    i18n_obj = I18n()
+    ctx.setContextProperty("i18n", i18n_obj)
+    bangle_obj = BangleLink(tracker, hr, profile)
+    ctx.setContextProperty("bangle", bangle_obj)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "main.qml")))
 
     roots = engine.rootObjects()
@@ -106,7 +110,7 @@ def main():
         print("saved", out, img.width(), "x", img.height())
         app.quit()
 
-    QTimer.singleShot(900, grab)
+    QTimer.singleShot(2500, grab)
     app.exec()
 
 

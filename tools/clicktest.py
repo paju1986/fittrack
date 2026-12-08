@@ -18,6 +18,7 @@ from tracker import ActivityTracker
 from store import WorkoutStore
 from profile import Profile
 from i18n import I18n
+from bangle_link import BangleLink
 hr, tr, st = HeartRateMonitor(), ActivityTracker(), WorkoutStore()
 pr = Profile()
 eng = QQmlApplicationEngine()
@@ -27,7 +28,10 @@ ctx.setContextProperty("hrMonitor", hr)
 ctx.setContextProperty("tracker", tr)
 ctx.setContextProperty("store", st)
 ctx.setContextProperty("profile", pr)
-ctx.setContextProperty("i18n", I18n())
+i18n_obj = I18n()
+ctx.setContextProperty("i18n", i18n_obj)
+bangle_obj = BangleLink(tr, hr, pr)
+ctx.setContextProperty("bangle", bangle_obj)
 eng.load(os.path.join(HERE, "qml", "main.qml"))
 win = eng.rootObjects()[0]
 print("type win:", type(win))

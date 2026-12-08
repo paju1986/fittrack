@@ -33,6 +33,9 @@ distance, speed, pace and a real-time track map. Everything is exportable to
 - **Mobile-adaptable UI**: anchored layouts and large touch controls; dark
   theme. **Multilingual**: 10 languages (ES, EN, FR, IT, DE, RU, ZH, PT, RO,
   JA), switchable live from Options → Language combo.
+- **Bangle.js 2 companion**: FitTrack connects over BLE to a Bangle.js 2
+  running the bundled watch app and pushes live HR, timer, distance, speed,
+  average HR and training zone (see below).
 
 ## Flatpak
 
@@ -66,6 +69,27 @@ flatpak run io.github.paju1986.FitTrack
 Rebuilding the aarch64 bundle from source is described in the Flatpak section
 above; it was produced on an arm64 machine with `flatpak-builder` plus
 `flatpak build-bundle --arch=aarch64`.
+
+## Bangle.js 2 watch companion
+
+The `bangle/fittrack/` folder contains an Espruino app for the **Bangle.js 2**
+that turns the watch into a live display of your workout:
+
+- big heart rate + colored training zone bar
+- timer (mm:ss), distance (km), speed (km/h) and average HR
+
+Install it on the watch with the [Bangle.js Web IDE /
+Bangle Tools](https://banglejs.com/apps/) (copy `bangle/fittrack/app.js` and
+`metadata.json` to the device, e.g. via the IDE's "Upload" or
+`nrfutil`/`esptool`-free loader). The watch advertises as **FitTrackWatch**
+and runs a tiny GATT server (service `0xFFF0`, writable characteristic
+`0xFFF1`).
+
+Then in the FitTrack phone app open **☰ → Options → Bangle.js watch (BLE)**
+and press discover: any device advertising `FitTrackWatch` is listed and
+auto-reconnects afterwards. While a workout runs, the phone writes a small
+JSON payload (`{"st","hr","el","dist","spd","hrm","zone"}`) once per second
+to the watch.
 
 ## Requirements
 
@@ -101,6 +125,8 @@ hr_monitor.py      HeartRateMonitor: Polar H9 BLE (QBluetooth)
 tracker.py         ActivityTracker: timer, GPS, metrics, HR
 store.py           WorkoutStore: workouts, session JSON, GPX export
 profile.py         Profile: user data and persistence
+bangle_link.py     BangleLink: BLE central pushing stats to the watch
+bangle/fittrack/   Espruino watch app for Bangle.js 2
 qml/               UI (HomePage, DashboardPage, OptionsPage, HistoryPage…)
 tools/screenshot.py  screen captures (dev)
 docs/              README screenshots
