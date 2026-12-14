@@ -6,14 +6,16 @@ command: fittrack
 finish-args:
   # Pantalla
   - --share=ipc
+  - --share=network   # namespace de red del host: sockets AF_BLUETOOTH (Qt BLE)
+  - --allow=bluetooth   # seccomp: permite sockets AF_BLUETOOTH (Qt BLE)
   - --socket=wayland
   - --filesystem=/run/user
   - --socket=fallback-x11
   - --device=dri
   # Pulsómetro Polar H9 (BlueZ)
   - --system-talk-name=org.bluez
-  # GPS (geoclue2)
-  - --talk-name=org.freedesktop.GeoClue2
+  # GPS (geoclue2): geoclue vive en el bus de SISTEMA, no en el de sesión
+  - --system-talk-name=org.freedesktop.GeoClue2
   # Datos del usuario en ~/FitTrack (compartido con la instalación de escritorio)
   - --filesystem=home
 

@@ -59,11 +59,6 @@ Popup {
                 enabled: !bangle.scanning
                 onClicked: {
                     devices = []
-                    bangle.deviceFound.connect(function (name, address, rssi) {
-                        devices = devices.concat([{
-                            name: name, address: address, rssi: rssi
-                        }])
-                    })
                     bangle.startScan()
                 }
             }
@@ -116,6 +111,23 @@ Popup {
                     }
                 }
             }
+        }
+    }
+
+    Connections {
+        target: bangle
+        function onDeviceFound(name, address, rssi) {
+            var list = popup.devices.slice()
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].address === address) {
+                    // already listed: refresh RSSI instead of duplicating
+                    list[i] = { name: name, address: address, rssi: rssi }
+                    popup.devices = list
+                    return
+                }
+            }
+            list.push({ name: name, address: address, rssi: rssi })
+            popup.devices = list
         }
     }
 }

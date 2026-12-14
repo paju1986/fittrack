@@ -17,6 +17,7 @@
 
 var data = { st: 0, hr: 0, el: 0, dist: 0, spd: 0, hrm: 0, zone: "" };
 var connected = false;
+var lastRx = 0;  // timestamp of the last payload received
 
 var ZONE_COLORS = {
   "Z0": "#475569", "Z1": "#38bdf8", "Z2": "#4ade80",
@@ -97,6 +98,11 @@ function onWrite(buf) {
     data.spd = +d.spd || 0;
     data.hrm = +d.hrm || 0;
     data.zone = d.zone ? "" + d.zone : "";
+    // Receiving data proves the phone is connected: the NRF "connection"
+    // event is unreliable on this watch, so treat the first payload as the
+    // connection signal.
+    connected = true;
+    lastRx = Date.now();
     draw();
   } catch (e) {
     // ignore malformed payloads
@@ -136,5 +142,10 @@ try {
   g.flip();
 }
 
-// keep the screen updated even without writes (timer freezes with the app)
-setInterval(function () { if (connected) draw(); }, 1000);
+// keep the screen updated; if no payload arrives for 5 s the phone is gone
+// (watch slept or app closed) so go back to the waiting screen
+setInterval(function () {
+  var was = connected;
+  if (connected && lastRx && Date.now() - lastRx > 5000) connected = false;
+  if (connected || was) draw();
+}, 1000);

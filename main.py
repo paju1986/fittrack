@@ -41,6 +41,8 @@ def main():
     app = QGuiApplication(sys.argv)
     app.setApplicationName("FitTrack")
     app.setOrganizationName("FitTrack")
+    # geoclue2 identifica la app con este nombre al pedir permiso de ubicación
+    app.setDesktopFileName("io.github.paju1986.FitTrack")
 
     # diagnostic: record what the launch environment looked like
     try:

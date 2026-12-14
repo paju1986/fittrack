@@ -64,6 +64,7 @@ class BangleLink(QObject):
         self._status = "Reloj no conectado"
         self._device_name = ""
         self._retries = 0
+        self._target_address = ""
         # push payload once per second while connected
         self._timer = QTimer(self)
         self._timer.setInterval(1000)
@@ -110,10 +111,22 @@ class BangleLink(QObject):
         self.scanningChanged.emit()
 
     @Slot(str)
-    def connectTo(self, address: str):
+    def connectTo(self, address: str, force: bool = False):
         self.stopScan()
+        # Evitar controladores duplicados: si ya hay uno conectando/conectado
+        # al mismo reloj, no crear otro (causa "pending active LE connections").
+        if self._ctrl is not None and not force:
+            if self._ctrl.state() != QLowEnergyController.ControllerState.UnconnectedState:
+                if self._target_address == address:
+                    print("bangle: conexión ya en curso a", address, flush=True)
+                    return
+                try:
+                    self._ctrl.disconnectFromDevice()
+                except Exception:
+                    pass
         self._teardown()
         self._retries = 0
+        self._target_address = address
         self._status = f"Conectando a {address}..."
         self.statusChanged.emit()
         try:
@@ -121,12 +134,23 @@ class BangleLink(QObject):
             if info is None:
                 info = QBluetoothDeviceInfo(QBluetoothAddress(address), "", 0)
             self._ctrl = QLowEnergyController.createCentral(info, self)
+            # El Bangle.js usa dirección aleatoria (RPA) y en el sandbox de
+            # flatpak Qt no puede detectarla (falta CAP_NET_ADMIN): sin esto
+            # la conexión falla con Error.UnknownError.
+            try:
+                self._ctrl.setRemoteAddressType(
+                    QLowEnergyController.RemoteAddressType.RandomAddress
+                )
+            except Exception:
+                pass
             self._ctrl.connected.connect(self._on_controller_connected)
             self._ctrl.disconnected.connect(self._on_controller_disconnected)
             self._ctrl.serviceDiscovered.connect(self._on_service_discovered)
             self._ctrl.errorOccurred.connect(self._on_controller_error)
+            print("bangle: conectando a", address, flush=True)
             self._ctrl.connectToDevice()
         except Exception as e:
+            print("bangle: error al crear controlador:", e, flush=True)
             self._status = f"Error al conectar: {e}"
             self.statusChanged.emit()
 
@@ -175,6 +199,12 @@ class BangleLink(QObject):
         self._timer.stop()
         if self._ctrl:
             try:
+                if self._ctrl.state() != \
+                        QLowEnergyController.ControllerState.UnconnectedState:
+                    self._ctrl.disconnectFromDevice()
+            except Exception:
+                pass
+            try:
                 self._ctrl.setParent(None)
                 self._ctrl.deleteLater()
             except Exception:
@@ -197,6 +227,11 @@ class BangleLink(QObject):
         self.deviceFound.emit(name, addr, int(info.rssi()))
         low = name.lower()
         if ("fittrackwatch" in low or "bangle" in low) and not self._connected:
+            # No relanzar la conexión si ya hay un controlador vivo
+            # (evita controladores duplicados durante un mismo escaneo).
+            if self._ctrl is not None and self._ctrl.state() != \
+                    QLowEnergyController.ControllerState.UnconnectedState:
+                return
             self.connectTo(addr)
 
     def _on_scan_finished(self):
@@ -206,10 +241,12 @@ class BangleLink(QObject):
             self._set_status("Búsqueda terminada. Reloj no encontrado.")
 
     def _on_controller_connected(self):
+        print("bangle: controlador conectado, descubriendo servicios", flush=True)
         self._set_status("Descubriendo servicios...")
         self._ctrl.discoverServices()
 
-    def _on_service_discovered(self, uuid, services):
+    def _on_service_discovered(self, uuid):
+        print("bangle: servicio descubierto", uuid.toString(), flush=True)
         if uuid == BANGLE_SERVICE and self._service is None:
             try:
                 self._service = self._ctrl.createServiceObject(BANGLE_SERVICE)
@@ -241,6 +278,7 @@ class BangleLink(QObject):
                 return
             self._char = target
             self._device_name = self._ctrl.remoteName() or "Bangle.js"
+            print("bangle: listo, característica 0xFFF1 encontrada", flush=True)
             self._connected = True
             self.connectedChanged.emit()
             self.deviceNameChanged.emit()
@@ -251,11 +289,13 @@ class BangleLink(QObject):
             self._set_status(f"Error al preparar el reloj: {e}")
 
     def _on_controller_disconnected(self):
+        print("bangle: desconectado", flush=True)
         self._teardown()
         self._set_status("Reloj desconectado")
         self.deviceNameChanged.emit()
 
     def _on_controller_error(self, error):
+        print("bangle: error controlador:", error, flush=True)
         if self._retries < 2 and not self._connected:
             self._retries += 1
             self._set_status(f"Reintentando ({self._retries}/2)...")
@@ -265,8 +305,21 @@ class BangleLink(QObject):
                 "Error de conexión con el reloj. Enciéndelo y vuelve a intentar.")
 
     def _retry_connect(self):
-        if self._ctrl is not None and not self._connected:
-            try:
-                self._ctrl.connectToDevice()
-            except Exception:
-                pass
+        if self._connected or not self._target_address:
+            return
+        if self._ctrl is not None and self._ctrl.state() == \
+                QLowEnergyController.ControllerState.ConnectingState:
+            return  # sigue intentando, no molestar
+        if self._ctrl is not None and self._ctrl.state() != \
+                QLowEnergyController.ControllerState.UnconnectedState:
+            # controlador en un estado raro: recrear
+            self.connectTo(self._target_address, force=True)
+            return
+        if self._ctrl is None:
+            self.connectTo(self._target_address, force=True)
+            return
+        print("bangle: reintento de conexión a", self._target_address, flush=True)
+        try:
+            self._ctrl.connectToDevice()
+        except Exception:
+            pass
